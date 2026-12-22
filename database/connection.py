@@ -1,4 +1,3 @@
-import math
 import sqlite3
 from pathlib import Path
 
@@ -11,6 +10,9 @@ DATABASE_PATH = BASE_DIR / "twiggy.db"
 
 def get_connection():
     connection = sqlite3.connect(DATABASE_PATH)
+
+    # Enable foreign-key protection
+    connection.execute("PRAGMA foreign_keys = ON")
 
     # Return database rows in dictionary-like format
     connection.row_factory = sqlite3.Row

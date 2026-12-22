@@ -17,8 +17,22 @@ from backend.cart import (
     update_order_status
 )
 from backend.auth import create_user
+from contextlib import asynccontextmanager
+from mcp_server.server import mcp
+mcp_app = mcp.streamable_http_app()
 
-app = FastAPI(title="Twiggy Genie API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with mcp.session_manager.run():
+        yield
+
+
+app = FastAPI(
+    title="Twiggy Genie API",
+    lifespan=lifespan
+)
+
 security = HTTPBearer()
 
 def get_current_user(
@@ -301,4 +315,4 @@ def change_order_status(
         raise HTTPException(status_code=400, detail=result["error"])
 
     return result
-
+app.mount("/", mcp_app)

@@ -1,6 +1,7 @@
 
 
 import json
+import os
 
 from mcp.server.fastmcp import FastMCP
 from database.connection import get_connection
@@ -20,8 +21,8 @@ from backend.cart import (
 # Create MCP server
 mcp = FastMCP(
     "Twiggy Genie",
-    host="127.0.0.1",
-    port=8001
+    host="0.0.0.0",
+    port=int(os.environ.get("PORT", 8001))
 )
 
 
