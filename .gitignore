@@ -1,0 +1,15 @@
+# Python virtual environment
+venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Secrets and environment variables
+.env
+
+# Local database
+database/twiggy.db
+
+# Editor settings
+.vscode/

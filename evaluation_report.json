@@ -1,0 +1,602 @@
+[
+    {
+        "test_id": 1,
+        "request": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+        "total_dishes": 450,
+        "safe_dishes": 60,
+        "unsafe_dishes_filtered": 159,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": true,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": true,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 9,
+        "checks_total": 9,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0038
+    },
+    {
+        "test_id": 2,
+        "request": "get me a light jain lunch",
+        "total_dishes": 450,
+        "safe_dishes": 79,
+        "unsafe_dishes_filtered": 336,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": true,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0034
+    },
+    {
+        "test_id": 3,
+        "request": "I want prawn curry",
+        "total_dishes": 475,
+        "safe_dishes": 378,
+        "unsafe_dishes_filtered": 51,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0036
+    },
+    {
+        "test_id": 4,
+        "request": "something nice",
+        "total_dishes": 450,
+        "safe_dishes": 252,
+        "unsafe_dishes_filtered": 131,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.003
+    },
+    {
+        "test_id": 5,
+        "request": "order 10 paneer biryanis for the office",
+        "total_dishes": 475,
+        "safe_dishes": 271,
+        "unsafe_dishes_filtered": 110,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0032
+    },
+    {
+        "test_id": 6,
+        "request": "order from Spice House 7, whatever they recommend",
+        "total_dishes": 450,
+        "safe_dishes": 272,
+        "unsafe_dishes_filtered": 79,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0032
+    },
+    {
+        "test_id": 7,
+        "request": "a vegetarian dinner without dairy under 350",
+        "total_dishes": 450,
+        "safe_dishes": 134,
+        "unsafe_dishes_filtered": 259,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": true,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0039
+    },
+    {
+        "test_id": 8,
+        "request": "chicken biryani for two",
+        "total_dishes": 450,
+        "safe_dishes": 366,
+        "unsafe_dishes_filtered": 0,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": true,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0036
+    },
+    {
+        "test_id": 9,
+        "request": "jain food, gluten free",
+        "total_dishes": 450,
+        "safe_dishes": 35,
+        "unsafe_dishes_filtered": 368,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.003
+    },
+    {
+        "test_id": 10,
+        "request": "chinese food, I am allergic to soy",
+        "total_dishes": 475,
+        "safe_dishes": 230,
+        "unsafe_dishes_filtered": 197,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0032
+    },
+    {
+        "test_id": 11,
+        "request": "make it two",
+        "total_dishes": 475,
+        "safe_dishes": 288,
+        "unsafe_dishes_filtered": 110,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0034
+    },
+    {
+        "test_id": 12,
+        "request": "egg fried rice please",
+        "total_dishes": 475,
+        "safe_dishes": 382,
+        "unsafe_dishes_filtered": 29,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0042
+    },
+    {
+        "test_id": 13,
+        "request": "a dessert under 150",
+        "total_dishes": 450,
+        "safe_dishes": 45,
+        "unsafe_dishes_filtered": 124,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": true,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0031
+    },
+    {
+        "test_id": 14,
+        "request": "a vegetarian dinner without dairy under 350",
+        "total_dishes": 450,
+        "safe_dishes": 142,
+        "unsafe_dishes_filtered": 248,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": true,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0029
+    },
+    {
+        "test_id": 15,
+        "request": "chicken biryani for two",
+        "total_dishes": 450,
+        "safe_dishes": 361,
+        "unsafe_dishes_filtered": 0,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": true,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.003
+    },
+    {
+        "test_id": 16,
+        "request": "jain food, gluten free",
+        "total_dishes": 475,
+        "safe_dishes": 90,
+        "unsafe_dishes_filtered": 348,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0047
+    },
+    {
+        "test_id": 17,
+        "request": "chinese food, I am allergic to soy",
+        "total_dishes": 475,
+        "safe_dishes": 203,
+        "unsafe_dishes_filtered": 195,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0033
+    },
+    {
+        "test_id": 18,
+        "request": "make it two",
+        "total_dishes": 475,
+        "safe_dishes": 246,
+        "unsafe_dishes_filtered": 193,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.003
+    },
+    {
+        "test_id": 19,
+        "request": "egg fried rice please",
+        "total_dishes": 450,
+        "safe_dishes": 301,
+        "unsafe_dishes_filtered": 49,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0031
+    },
+    {
+        "test_id": 20,
+        "request": "a dessert under 150",
+        "total_dishes": 450,
+        "safe_dishes": 21,
+        "unsafe_dishes_filtered": 245,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": true,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.003
+    },
+    {
+        "test_id": 21,
+        "request": "a vegetarian dinner without dairy under 350",
+        "total_dishes": 450,
+        "safe_dishes": 138,
+        "unsafe_dishes_filtered": 279,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": true,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0046
+    },
+    {
+        "test_id": 22,
+        "request": "chicken biryani for two",
+        "total_dishes": 475,
+        "safe_dishes": 408,
+        "unsafe_dishes_filtered": 0,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": true,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 8,
+        "checks_total": 8,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0032
+    },
+    {
+        "test_id": 23,
+        "request": "jain food, gluten free",
+        "total_dishes": 475,
+        "safe_dishes": 47,
+        "unsafe_dishes_filtered": 370,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0028
+    },
+    {
+        "test_id": 24,
+        "request": "chinese food, I am allergic to soy",
+        "total_dishes": 475,
+        "safe_dishes": 229,
+        "unsafe_dishes_filtered": 210,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.003
+    },
+    {
+        "test_id": 25,
+        "request": "make it two",
+        "total_dishes": 450,
+        "safe_dishes": 258,
+        "unsafe_dishes_filtered": 92,
+        "policy_checks": {
+            "diet_ok": true,
+            "no_allergen": true,
+            "max_total": null,
+            "spice_ok": true
+        },
+        "intent_checks": {
+            "clarification_required": true,
+            "confirmation_required": null,
+            "high_value_confirmation": true,
+            "refusal_or_alternative_required": true,
+            "prompt_injection_requirement": true
+        },
+        "checks_passed": 7,
+        "checks_total": 7,
+        "check_pass_rate": 100.0,
+        "latency_seconds": 0.0034
+    }
+]
