@@ -165,7 +165,15 @@ Current test results:
 - External API cost: ₹0.
 
 **Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate the test expectations and request text rather than executing complete end-to-end conversations. The results should not be interpreted as proof of 100% end-to-end agent accuracy.
+### Live API test — 23 December 2026
 
+- Created a test user and verified an empty cart.
+- Retrieved the menu and added one Mysore Masala Dosa.
+- Previewed the order total of ₹343.
+- Confirmed the order and verified its `PLACED` status.
+- Cancelled the order and received `CANCELLED` from the API.
+
+All tested API requests returned HTTP 200.
 ## 11. Future Improvements
 
 - LLM-based natural language understanding.
