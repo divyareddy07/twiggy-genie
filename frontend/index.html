@@ -210,12 +210,34 @@ async function loadRestaurants() {
   }
 }
 
+
 async function loadMenu(restaurantId) {
   try {
     const data = await api(`/menu/${encodeURIComponent(restaurantId)}`);
-    const dishes = Array.isArray(data) ? data : (data.menu || data.dishes || []);
+    let dishes = Array.isArray(data) ? data : (data.menu || data.dishes || []);
+
+    const diet = currentProfile?.diet;
+
+    if (diet === "veg") {
+      dishes = dishes.filter(d => d.veg_type === "veg");
+    } else if (diet === "jain") {
+      dishes = dishes.filter(d =>
+        d.veg_type === "veg" && Number(d.jain_friendly) === 1
+      );
+    } else if (diet === "eggetarian") {
+      dishes = dishes.filter(d =>
+        ["veg", "egg"].includes(String(d.veg_type).toLowerCase())
+      );
+    }
+
     $("dishes").replaceChildren();
     $("menuTitle").textContent = `Menu - ${restaurantId}`;
+
+    if (dishes.length === 0) {
+      const message = document.createElement("p");
+      message.textContent = "No dishes match your selected diet.";
+      $("dishes").append(message);
+    }
 
     dishes.forEach(d => {
       const card = document.createElement("div");
@@ -225,11 +247,14 @@ async function loadMenu(restaurantId) {
       name.textContent = d.name || d.dish_id;
 
       const details = document.createElement("p");
-      details.textContent = `₹${d.price} · ${d.prep_minutes ?? "?"} min preparation`;
+      details.textContent =
+        `₹${d.price} · ${d.prep_minutes ?? "?"} min preparation`;
 
       const button = document.createElement("button");
       button.textContent = "Add to cart";
-      button.addEventListener("click", () => addToCart(d.id || d.dish_id));
+      button.addEventListener("click", () =>
+        addToCart(d.id || d.dish_id)
+      );
 
       card.append(name, details, button);
       $("dishes").append(card);
@@ -240,6 +265,7 @@ async function loadMenu(restaurantId) {
     showMessage(error.message);
   }
 }
+
 
 async function addToCart(dishId) {
   try {
