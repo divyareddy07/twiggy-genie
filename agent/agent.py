@@ -736,7 +736,7 @@ async def main():
     }
 
     async with streamablehttp_client(
-        "http://127.0.0.1:8001/mcp"
+        "http://127.0.0.1:8002/mcp"
     ) as (read_stream, write_stream, _):
 
         async with ClientSession(read_stream, write_stream) as session:

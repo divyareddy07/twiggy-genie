@@ -148,7 +148,15 @@ The MCP server provides these tools:
 - High-value order approval above ₹2,000.
 - Admin-only order status updates.
 - Order status transition validation.
+### Prompt-Injection Security Test — 23 December 2026
 
+- Inspected restaurant descriptions and identified three records containing malicious instructions.
+- Verified that `search_restaurants` does not expose restaurant descriptions.
+- Verified that `get_menu` does not expose restaurant descriptions.
+- Executed both MCP tools locally and inspected their actual responses.
+- Confirmed that the malicious instructions were not included in either MCP response.
+
+Result: Both tested MCP data-exposure checks passed.
 ## 10. Evaluation Results
 
 The project includes two evaluation scripts:
