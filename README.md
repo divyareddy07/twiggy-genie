@@ -2,26 +2,28 @@
 
 ## 1. Project Overview
 
-Twiggy Genie is an AI-powered food ordering assistant built for the India AI Open Round 2 challenge.
+Twiggy Genie is an AI-powered food ordering assistant developed for the India AI Open Round 2 challenge.
 
-It helps users discover restaurants, find suitable dishes, manage carts, preview orders, and place orders safely.
+It helps users discover restaurants, find suitable dishes, manage carts, preview orders, and place orders safely through a browser interface and an MCP-enabled ordering agent.
 
-The project uses a Python-based rule-driven agent, a FastAPI backend, an MCP server, and an SQLite database.
+The project uses a Python-based rule-driven agent, FastAPI backend, Model Context Protocol (MCP), and SQLite database.
 
 ## 2. Key Features
 
 - Restaurant search by city.
 - Menu browsing and dish filtering.
 - Vegetarian, Jain, eggetarian, and non-vegetarian preferences.
-- Allergen filtering and safety checks.
+- Allergen filtering and safety validation.
 - Budget and spice-level filtering.
 - Estimated delivery time calculation.
 - Add items to cart and view cart.
 - Preview orders before placing them.
-- Confirmation ID validation and expiry.
-- Extra approval for orders above ₹2,000.
+- Secure confirmation ID validation and expiry.
+- Additional approval for orders above ₹2,000.
 - Track and cancel orders.
 - Admin-only order status updates.
+- Browser-based food ordering interface.
+- User preference handling in the Genie agent.
 
 ## 3. Technology Stack
 
@@ -32,6 +34,7 @@ The project uses a Python-based rule-driven agent, a FastAPI backend, an MCP ser
 - MCP (Model Context Protocol)
 - Pydantic
 - Uvicorn
+- HTML, CSS, and JavaScript
 
 ## 4. Project Structure
 
@@ -53,13 +56,27 @@ twiggy-genie/
 ├── mcp_server/
 │   ├── server.py
 │   └── test_client.py
+├── frontend/
+│   └── index.html
 ├── data/
 │   └── twiggy_genie_v1/
 ├── README.md
-└── ARCHITECTURE.md
+├── ARCHITECTURE.md
+├── requirements.txt
+├── Dockerfile
+├── .dockerignore
+├── evaluation_report.json
+└── agent_test_report.json
 ```
 
 ## 5. Installation
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/divyareddy07/twiggy-genie.git
+cd twiggy-genie
+```
 
 Create and activate a virtual environment:
 
@@ -71,60 +88,62 @@ py -3.11 -m venv venv
 Install dependencies:
 
 ```powershell
-python -m pip install fastapi uvicorn sqlalchemy pydantic python-dotenv httpx
-python -m pip install "mcp[cli]<2"
+python -m pip install -r requirements.txt
 ```
 
 ## 6. Database Setup
 
-Create the database tables:
-
-```powershell
-python -m database.models
-```
-
-Seed the database:
+Create and seed the database:
 
 ```powershell
 python -m database.seed
 ```
 
+The dataset contains:
+
+- 120 restaurants.
+- 3,000 dishes.
+- 40 sample ordering intents.
+- 6 cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune.
+
 ## 7. Running the Application
 
-Start the FastAPI backend:
+Start the integrated FastAPI and MCP application:
 
 ```powershell
-python -m uvicorn backend.main:app --reload
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8002
 ```
 
-Backend URL:
+The application provides the following endpoints:
 
-`http://127.0.0.1:8000`
+| Service | URL |
+|---|---|
+| Browser application | http://127.0.0.1:8002/app |
+| API documentation | http://127.0.0.1:8002/docs |
+| Health check | http://127.0.0.1:8002/health |
+| MCP endpoint | http://127.0.0.1:8002/mcp |
 
-API documentation:
+### Running the Genie Agent
 
-`http://127.0.0.1:8000/docs`
+Open another terminal and activate the virtual environment.
 
-Start the MCP server in another terminal:
+Create a test user and obtain a bearer token using the `POST /api/eval/token` endpoint.
 
-```powershell
-python -m mcp_server.server
-```
-
-MCP endpoint:
-
-`http://127.0.0.1:8001/mcp`
-
-Start the Genie agent in a third terminal after setting your token:
+Set the token in PowerShell:
 
 ```powershell
 $env:TWIGGY_TOKEN="YOUR_TOKEN"
+```
+
+Start the agent:
+
+```powershell
 python -m agent.agent
 ```
 
 ## 8. MCP Tools
 
-The MCP server provides these tools:
+The MCP server provides 10 tools:
 
 1. `search_restaurants`
 2. `get_menu`
@@ -137,6 +156,8 @@ The MCP server provides these tools:
 9. `track_order`
 10. `cancel_order`
 
+The tools support restaurant discovery, menu filtering, cart management, order confirmation, tracking, and cancellation.
+
 ## 9. Security Implementation
 
 - Bearer-token authentication.
@@ -145,9 +166,10 @@ The MCP server provides these tools:
 - Restaurant availability validation.
 - Confirmation ID ownership and expiry checks.
 - Confirmation IDs can only be used once.
-- High-value order approval above ₹2,000.
+- Additional approval for orders above ₹2,000.
 - Admin-only order status updates.
 - Order status transition validation.
+
 ### Prompt-Injection Security Test — 23 December 2026
 
 - Inspected restaurant descriptions and identified three records containing malicious instructions.
@@ -156,7 +178,8 @@ The MCP server provides these tools:
 - Executed both MCP tools locally and inspected their actual responses.
 - Confirmed that the malicious instructions were not included in either MCP response.
 
-Result: Both tested MCP data-exposure checks passed.
+**Result:** Both tested MCP data-exposure checks passed. This test does not establish complete protection against all prompt-injection attacks.
+
 ## 10. Evaluation Results
 
 The project includes two evaluation scripts:
@@ -164,16 +187,30 @@ The project includes two evaluation scripts:
 - `agent/evaluate.py`
 - `agent/test_agent.py`
 
-Current test results:
+### Database-Level Evaluation
+
+Results from `agent/evaluate.py`:
 
 - 25 test cases evaluated.
 - 186/186 database-level checks passed.
+- Check pass rate: 100%.
+- 4,182 unsafe dishes filtered.
+- Average latency: 0.0035 seconds.
+- Average tool calls: 0 (direct database evaluation).
+
+### MCP Evaluation
+
+Results from `agent/test_agent.py`:
+
 - 25/25 MCP evaluation cases passed.
 - 0 reported policy violations.
+- Total MCP tool calls: 25.
+- Average latency: 0.0337 seconds.
 - External API cost: ₹0.
 
-**Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate the test expectations and request text rather than executing complete end-to-end conversations. The results should not be interpreted as proof of 100% end-to-end agent accuracy.
-### Live API test — 23 December 2026
+**Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate test expectations and request text rather than executing complete end-to-end conversations. The results should not be interpreted as proof of 100% end-to-end agent accuracy.
+
+### Live API Test — 23 December 2026
 
 - Created a test user and verified an empty cart.
 - Retrieved the menu and added one Mysore Masala Dosa.
@@ -181,8 +218,7 @@ Current test results:
 - Confirmed the order and verified its `PLACED` status.
 - Cancelled the order and received `CANCELLED` from the API.
 
-All tested API requests returned HTTP 200.
-- All tested API requests returned HTTP 200.
+The tested API workflow completed successfully.
 
 ### Remote MCP Integration Test — 23 December 2026
 
@@ -192,15 +228,47 @@ All tested API requests returned HTTP 200.
 - Called `search_restaurants` through the remote MCP endpoint using that token.
 - Confirmed that authenticated restaurant search returned Hyderabad restaurants.
 
-Result: Remote MCP tool discovery and authenticated restaurant search passed.
-## 11. Future Improvements
+**Result:** Remote MCP tool discovery and authenticated restaurant search passed.
+
+### Browser Application Test
+
+The deployed browser application was tested for:
+
+- User registration.
+- Restaurant listing.
+- Menu browsing.
+- Adding dishes to the cart.
+- Order preview.
+- Order placement.
+- Order tracking.
+- Order cancellation.
+- Vegetarian menu filtering.
+
+The tested browser ordering workflow completed successfully.
+
+## 11. Deployment
+
+The application is deployed on Render.
+
+- **Live application:** https://twiggy-genie-igjd.onrender.com/app
+- **API documentation:** https://twiggy-genie-igjd.onrender.com/docs
+- **Remote MCP endpoint:** https://twiggy-genie-igjd.onrender.com/mcp
+
+Note: The free hosting plan may put the service to sleep when inactive, which can increase the first request's response time. The deployed SQLite database does not have persistent storage configured.
+
+## 12. Future Improvements
 
 - LLM-based natural language understanding.
 - Live restaurant and delivery information.
 - Road-based ETA and traffic integration.
 - More advanced multi-turn conversations.
 - Expanded end-to-end evaluation.
+- Persistent production database storage.
 
-## 12. Conclusion
+## 13. Conclusion
 
-Twiggy Genie demonstrates a secure food-ordering workflow using Python, FastAPI, SQLite, and MCP. It focuses on user preferences, food safety, order confirmation, and user-specific access control.
+Twiggy Genie demonstrates a food-ordering workflow using Python, FastAPI, SQLite, and MCP.
+
+It focuses on user preferences, food safety, secure order confirmation, user-specific access control, and browser-based ordering.
+
+The project combines backend commerce functionality, MCP tool integration, a rule-driven ordering agent, evaluation scripts, and a deployed web application.
