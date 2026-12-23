@@ -1,10 +1,10 @@
 
 from fastapi import FastAPI, Query
 from pydantic import BaseModel
-from backend.auth import create_user
+
 from database.connection import get_connection
 from fastapi import Header, HTTPException
-from backend.auth import get_user_by_token
+
 from fastapi import Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from backend.cart import (
@@ -16,7 +16,7 @@ from backend.cart import (
     cancel_order,
     update_order_status
 )
-from backend.auth import create_user
+from backend.auth import create_user, get_user_by_token, revoke_token
 from contextlib import asynccontextmanager
 from mcp_server.server import mcp
 mcp_app = mcp.streamable_http_app()
@@ -315,4 +315,25 @@ def change_order_status(
         raise HTTPException(status_code=400, detail=result["error"])
 
     return result
+@app.post("/api/token/revoke")
+def revoke_current_token(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    user: dict = Depends(get_current_user)
+):
+    revoked = revoke_token(credentials.credentials)
+
+    if not revoked:
+        raise HTTPException(
+            status_code=401,
+            detail="Token could not be revoked"
+        )
+
+    return {
+        "message": "Token revoked successfully"
+    }
+
+
 app.mount("/", mcp_app)
+
+
+    

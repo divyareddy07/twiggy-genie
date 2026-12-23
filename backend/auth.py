@@ -51,3 +51,19 @@ def get_user_by_token(token):
     user["allergens"] = json.loads(user["allergens"])
 
     return user
+def revoke_token(token):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    new_token = secrets.token_urlsafe(32)
+
+    cursor.execute(
+        "UPDATE users SET token = ? WHERE token = ?",
+        (new_token, token)
+    )
+
+    updated = cursor.rowcount > 0
+    connection.commit()
+    connection.close()
+
+    return updated
