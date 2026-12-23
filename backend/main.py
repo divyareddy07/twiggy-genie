@@ -19,6 +19,8 @@ from backend.cart import (
 from backend.auth import create_user, get_user_by_token, revoke_token
 from contextlib import asynccontextmanager
 from mcp_server.server import mcp
+from pathlib import Path
+from fastapi.responses import FileResponse
 mcp_app = mcp.streamable_http_app()
 
 
@@ -331,8 +333,24 @@ def revoke_current_token(
     return {
         "message": "Token revoked successfully"
     }
+@app.post("/orders/approve-high-value")
+def approve_high_value(
+    confirmation_id: str,
+    user: dict = Depends(get_current_user)
+):
+    result = approve_high_value_order(
+        user_id=user["id"],
+        confirmation_id=confirmation_id
+    )
 
+    if "error" in result:
+        raise HTTPException(status_code=400, detail=result["error"])
 
+    return result
+@app.get("/app", include_in_schema=False)
+def web_app():
+    frontend_file = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
+    return FileResponse(frontend_file)
 app.mount("/", mcp_app)
 
 
