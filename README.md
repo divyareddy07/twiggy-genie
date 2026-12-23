@@ -182,6 +182,17 @@ Current test results:
 - Cancelled the order and received `CANCELLED` from the API.
 
 All tested API requests returned HTTP 200.
+- All tested API requests returned HTTP 200.
+
+### Remote MCP Integration Test — 23 December 2026
+
+- Connected to the deployed Render MCP endpoint using the Python MCP client.
+- Verified that all 10 MCP tools were discovered successfully.
+- Created a Hyderabad customer token using the deployed `/api/eval/token` endpoint.
+- Called `search_restaurants` through the remote MCP endpoint using that token.
+- Confirmed that authenticated restaurant search returned Hyderabad restaurants.
+
+Result: Remote MCP tool discovery and authenticated restaurant search passed.
 ## 11. Future Improvements
 
 - LLM-based natural language understanding.
