@@ -163,8 +163,8 @@ import json
 
 @app.get("/filter-dishes")
 def filter_dishes(
-    restaurant_id: str,
     diet: str,
+    restaurant_id: str | None = None,
     allergen: str = "",
     max_budget: float = 500,
     min_spice: int = 0,
@@ -173,22 +173,31 @@ def filter_dishes(
     connection = get_connection()
     cursor = connection.cursor()
 
-    cursor.execute(
-        """
+    query = """
         SELECT *
         FROM dishes
-        WHERE restaurant_id = ?
-        AND price <= ?
+        WHERE price <= ?
         AND spice_level >= ?
         AND prep_minutes <= ?
-        """,
-        (restaurant_id, max_budget, min_spice, max_prep_minutes)
-    )
+    """
 
+    params = [max_budget, min_spice, max_prep_minutes]
+
+    if restaurant_id:
+        query += " AND restaurant_id = ?"
+        params.append(restaurant_id)
+
+    cursor.execute(query, params)
     all_dishes = cursor.fetchall()
     connection.close()
 
     filtered_dishes = []
+
+    requested_allergens = {
+        item.strip().lower()
+        for item in allergen.split(",")
+        if item.strip()
+    }
 
     for dish in all_dishes:
         dish = dict(dish)
@@ -205,12 +214,6 @@ def filter_dishes(
         if diet == "eggetarian" and dish["veg_type"] == "nonveg":
             continue
 
-        requested_allergens = {
-            item.strip().lower()
-            for item in allergen.split(",")
-            if item.strip()
-}
-
         try:
             dish_allergens = json.loads(dish["allergens"] or "[]")
         except (json.JSONDecodeError, TypeError):
@@ -218,7 +221,7 @@ def filter_dishes(
 
         if requested_allergens:
             if not isinstance(dish_allergens, list) or not dish_allergens:
-             continue
+                continue
 
         dish_allergens = {
             item.strip().lower()
@@ -232,14 +235,14 @@ def filter_dishes(
         filtered_dishes.append(dish)
 
     return {
-           "restaurant_id": restaurant_id,
-    "diet": diet,
-    "allergen_excluded": allergen,
-    "max_budget": max_budget,
-    "min_spice": min_spice,
-    "max_prep_minutes": max_prep_minutes,
-    "total_dishes": len(filtered_dishes),
-    "dishes": filtered_dishes
+        "restaurant_id": restaurant_id,
+        "diet": diet,
+        "allergen_excluded": allergen,
+        "max_budget": max_budget,
+        "min_spice": min_spice,
+        "max_prep_minutes": max_prep_minutes,
+        "total_dishes": len(filtered_dishes),
+        "dishes": filtered_dishes
     }
 @app.post("/cart/add")
 def add_cart_item(
