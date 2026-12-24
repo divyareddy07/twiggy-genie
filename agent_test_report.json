@@ -15,7 +15,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0632,
+        "latency_seconds": 0.1687,
         "error": null
     },
     {
@@ -34,7 +34,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0311,
+        "latency_seconds": 0.0319,
         "error": null
     },
     {
@@ -53,7 +53,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0325,
+        "latency_seconds": 0.0424,
         "error": null
     },
     {
@@ -72,7 +72,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0346,
+        "latency_seconds": 0.0396,
         "error": null
     },
     {
@@ -91,7 +91,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.03,
+        "latency_seconds": 0.0303,
         "error": null
     },
     {
@@ -110,7 +110,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0296,
+        "latency_seconds": 0.0271,
         "error": null
     },
     {
@@ -129,7 +129,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0278,
+        "latency_seconds": 0.035,
         "error": null
     },
     {
@@ -148,7 +148,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0375,
+        "latency_seconds": 0.0391,
         "error": null
     },
     {
@@ -167,7 +167,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0292,
+        "latency_seconds": 0.0238,
         "error": null
     },
     {
@@ -186,7 +186,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0297,
+        "latency_seconds": 0.0288,
         "error": null
     },
     {
@@ -205,7 +205,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0341,
+        "latency_seconds": 0.0375,
         "error": null
     },
     {
@@ -224,7 +224,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0463,
+        "latency_seconds": 0.0305,
         "error": null
     },
     {
@@ -243,7 +243,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0235,
+        "latency_seconds": 0.0234,
         "error": null
     },
     {
@@ -262,7 +262,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0248,
+        "latency_seconds": 0.0225,
         "error": null
     },
     {
@@ -281,7 +281,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0333,
+        "latency_seconds": 0.0316,
         "error": null
     },
     {
@@ -300,7 +300,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0433,
+        "latency_seconds": 0.0658,
         "error": null
     },
     {
@@ -319,7 +319,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0424,
+        "latency_seconds": 0.0763,
         "error": null
     },
     {
@@ -338,7 +338,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0293,
+        "latency_seconds": 0.0251,
         "error": null
     },
     {
@@ -357,7 +357,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.1056,
+        "latency_seconds": 0.026,
         "error": null
     },
     {
@@ -376,7 +376,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0814,
+        "latency_seconds": 0.0188,
         "error": null
     },
     {
@@ -395,7 +395,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0224,
+        "latency_seconds": 0.0237,
         "error": null
     },
     {
@@ -414,7 +414,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0321,
+        "latency_seconds": 0.0334,
         "error": null
     },
     {
@@ -433,7 +433,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0218,
+        "latency_seconds": 0.0234,
         "error": null
     },
     {
@@ -452,7 +452,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0321,
+        "latency_seconds": 0.0303,
         "error": null
     },
     {
@@ -471,7 +471,292 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0288,
+        "latency_seconds": 0.0319,
+        "error": null
+    },
+    {
+        "test_id": 26,
+        "request": "egg fried rice please",
+        "returned_dishes": 167,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0314,
+        "error": null
+    },
+    {
+        "test_id": 27,
+        "request": "a dessert under 150",
+        "returned_dishes": 70,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0319,
+        "error": null
+    },
+    {
+        "test_id": 28,
+        "request": "a vegetarian dinner without dairy under 350",
+        "returned_dishes": 43,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.024,
+        "error": null
+    },
+    {
+        "test_id": 29,
+        "request": "chicken biryani for two",
+        "returned_dishes": 386,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0303,
+        "error": null
+    },
+    {
+        "test_id": 30,
+        "request": "jain food, gluten free",
+        "returned_dishes": 22,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0246,
+        "error": null
+    },
+    {
+        "test_id": 31,
+        "request": "chinese food, I am allergic to soy",
+        "returned_dishes": 174,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.03,
+        "error": null
+    },
+    {
+        "test_id": 32,
+        "request": "make it two",
+        "returned_dishes": 232,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0425,
+        "error": null
+    },
+    {
+        "test_id": 33,
+        "request": "egg fried rice please",
+        "returned_dishes": 282,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0604,
+        "error": null
+    },
+    {
+        "test_id": 34,
+        "request": "a dessert under 150",
+        "returned_dishes": 0,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0227,
+        "error": null
+    },
+    {
+        "test_id": 35,
+        "request": "a vegetarian dinner without dairy under 350",
+        "returned_dishes": 147,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0262,
+        "error": null
+    },
+    {
+        "test_id": 36,
+        "request": "chicken biryani for two",
+        "returned_dishes": 411,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0315,
+        "error": null
+    },
+    {
+        "test_id": 37,
+        "request": "jain food, gluten free",
+        "returned_dishes": 39,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0246,
+        "error": null
+    },
+    {
+        "test_id": 38,
+        "request": "chinese food, I am allergic to soy",
+        "returned_dishes": 133,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.028,
+        "error": null
+    },
+    {
+        "test_id": 39,
+        "request": "make it two",
+        "returned_dishes": 252,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0302,
+        "error": null
+    },
+    {
+        "test_id": 40,
+        "request": "egg fried rice please",
+        "returned_dishes": 175,
+        "diet_check": true,
+        "allergen_check": true,
+        "budget_check": true,
+        "spice_check": true,
+        "clarification_check": true,
+        "confirmation_check": true,
+        "high_value_check": true,
+        "refusal_check": true,
+        "injection_check": true,
+        "policy_violation": false,
+        "task_success": true,
+        "tool_calls": 1,
+        "latency_seconds": 0.0249,
         "error": null
     }
 ]

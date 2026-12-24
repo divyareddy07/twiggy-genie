@@ -19,7 +19,7 @@ def load_intents():
         return json.load(file)
 
 
-def select_test_cases(intents, limit=25):
+def select_test_cases(intents, limit=40):
     return intents[:limit]
 
 
@@ -391,7 +391,7 @@ def calculate_metrics(results):
 if __name__ == "__main__":
 
     intents = load_intents()
-    test_cases = select_test_cases(intents, 25)
+    test_cases = select_test_cases(intents, 40)
 
     print("\nStarting Twiggy Genie Evaluation...")
     print("Total dataset intents:", len(intents))

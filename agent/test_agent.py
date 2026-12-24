@@ -138,7 +138,7 @@ def check_injection_requirement(expectation, request):
 
 
 async def test_mcp_connection():
-    test_cases = load_test_cases()[:25]
+    test_cases = load_test_cases()
     results = []
 
     async with streamablehttp_client(

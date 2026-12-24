@@ -130,9 +130,10 @@ def understand_request(request):
 
     # Budget
     budget_match = re.search(
-        r"(?:under|below|less than)\s*₹?\s*(\d+)",
-        request
-    )
+    r"(?:under|below|less than)\s*(?:₹|rs\.?|inr)?\s*(\d+)",
+    request,
+    re.IGNORECASE
+)
 
     if budget_match:
         USER_PREFERENCES["budget"] = int(budget_match.group(1))
@@ -230,9 +231,10 @@ def update_preferences(request):
     request = request.lower()
 
     budget_match = re.search(
-        r"(?:to|under|below)\s*₹?\s*(\d+)",
-        request
-    )
+    r"(?:to|under|below)\s*(?:₹|rs\.?|inr)?\s*(\d+)",
+    request,
+    re.IGNORECASE
+)
 
     if "budget" in request and budget_match:
         USER_PREFERENCES["budget"] = int(budget_match.group(1))
