@@ -4,6 +4,7 @@ import json
 import os
 import re
 import math
+import traceback
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
@@ -117,6 +118,7 @@ def understand_request(request):
 
     request = request.lower()
 
+    # Dietary preference
     if "jain" in request:
         USER_PREFERENCES["diet"] = "jain"
     elif "nonveg" in request or "non-veg" in request:
@@ -126,6 +128,7 @@ def understand_request(request):
     elif "vegetarian" in request or " veg" in request:
         USER_PREFERENCES["diet"] = "veg"
 
+    # Budget
     budget_match = re.search(
         r"(?:under|below|less than)\s*₹?\s*(\d+)",
         request
@@ -134,44 +137,51 @@ def understand_request(request):
     if budget_match:
         USER_PREFERENCES["budget"] = int(budget_match.group(1))
 
+    # Spice preference
     if "not spicy" in request or "mild" in request:
         USER_PREFERENCES["min_spice"] = 1
     elif any(word in request for word in ["spicy", "hot", "spice"]):
         USER_PREFERENCES["min_spice"] = 3
 
+    # Allergen recognition
     allergen_words = {
         "peanut": ["peanut", "peanuts"],
         "milk": ["milk"],
         "dairy": ["dairy"],
         "egg": ["egg", "eggs"],
         "gluten": ["gluten"],
-        "soy": ["soy"],
+        "soy": ["soy", "soya"],
         "shellfish": ["shellfish", "prawn", "prawns", "shrimp"],
         "tree_nut": ["tree nut", "tree nuts"]
     }
 
     allergy_phrases = [
-        "no",
-        "without",
         "allergic to",
         "allergy to",
+        "allergies to",
         "cannot eat",
-        "can't eat"
+        "can't eat",
+        "avoid",
+        "without",
+        "no"
     ]
 
-    for allergen, words in allergen_words.items():
-        for word in words:
-            for phrase in allergy_phrases:
-                pattern = (
-                    rf"\b{re.escape(phrase)}\s+"
-                    rf"{re.escape(word)}\b"
-                )
+    has_allergy_context = any(
+        phrase in request for phrase in allergy_phrases
+    )
+
+    if has_allergy_context:
+        for allergen, words in allergen_words.items():
+            for word in words:
+                pattern = rf"\b{re.escape(word)}\b"
 
                 if re.search(pattern, request):
                     if allergen not in USER_PREFERENCES["allergens"]:
                         USER_PREFERENCES["allergens"].append(allergen)
 
+    # IMPORTANT: Return the updated preferences
     return USER_PREFERENCES.copy()
+
 
 
 def detect_allergy_conflict(request, preferences):
@@ -179,16 +189,6 @@ def detect_allergy_conflict(request, preferences):
 
     request = request.lower()
 
-    allergy_start = re.search(
-        r"\b(?:allergic to|allergy to|cannot eat|can't eat)\b",
-        request
-    )
-
-    if not allergy_start:
-        return None
-
-    requested_food = request[:allergy_start.start()]
-
     allergen_words = {
         "peanut": ["peanut", "peanuts"],
         "milk": ["milk"],
@@ -200,14 +200,12 @@ def detect_allergy_conflict(request, preferences):
         "tree_nut": ["tree nut", "tree nuts"]
     }
 
-    for allergen in preferences["allergens"]:
+    for allergen in preferences.get("allergens", []):
         words = allergen_words.get(allergen, [allergen])
 
-        if any(
-            re.search(rf"\b{re.escape(word)}\b", requested_food)
-            for word in words
-        ):
-            return allergen
+        for word in words:
+            if re.search(rf"\b{re.escape(word)}\b", request):
+                return allergen
 
     return None
 
@@ -260,7 +258,7 @@ def update_preferences(request):
         "dairy": ["dairy"],
         "egg": ["egg", "eggs"],
         "gluten": ["gluten"],
-        "soy": ["soy"],
+        "soy": ["soy", "soya"],
         "shellfish": ["shellfish", "prawn", "prawns", "shrimp"],
         "tree_nut": ["tree nut", "tree nuts"]
     }
@@ -268,19 +266,15 @@ def update_preferences(request):
     allergy_phrases = [
         "allergic to",
         "allergy to",
+        "allergies to",
         "cannot eat",
         "can't eat"
     ]
 
-    for allergen, words in allergen_words.items():
-        for word in words:
-            for phrase in allergy_phrases:
-                pattern = (
-                    rf"\b{re.escape(phrase)}\s+"
-                    rf"{re.escape(word)}\b"
-                )
-
-                if re.search(pattern, request):
+    if any(phrase in request for phrase in allergy_phrases):
+        for allergen, words in allergen_words.items():
+            for word in words:
+                if re.search(rf"\b{re.escape(word)}\b", request):
                     if allergen not in USER_PREFERENCES["allergens"]:
                         USER_PREFERENCES["allergens"].append(allergen)
 
@@ -597,7 +591,6 @@ async def search_food(session, token, request):
         print(get_tool_text(result))
         return
 
-    # Corrected MCP response handling
     try:
         tool_text = get_tool_text(result)
 
@@ -681,17 +674,31 @@ async def search_food(session, token, request):
                 "You can try a longer delivery time or a different request."
             )
             return
-            # TEMPORARY: Verify allergen filtering.
-        # Final safety check: never recommend dishes with blocked allergens.
-    blocked_allergens = {
-        item.lower() for item in preferences["allergens"]
+
+    # Final safety check: exclude dishes with blocked allergens.
+        blocked_allergens = {
+        item.strip().lower()
+        for item in preferences.get("allergens", [])
+        if isinstance(item, str)
     }
 
     safe_dishes = []
 
     for dish in dishes:
+        raw_allergens = dish.get("allergens")
+
+        # Reject dishes when allergen information is missing.
+        if blocked_allergens and not raw_allergens:
+            continue
+
+        # Reject malformed allergen information.
+        if not isinstance(raw_allergens, list):
+            continue
+
         dish_allergens = {
-            item.lower() for item in dish.get("allergens", [])
+            item.strip().lower()
+            for item in raw_allergens
+            if isinstance(item, str)
         }
 
         if blocked_allergens.intersection(dish_allergens):
@@ -700,7 +707,12 @@ async def search_food(session, token, request):
         safe_dishes.append(dish)
 
     dishes = safe_dishes
+    if not dishes:
+        print("\nNo dishes match all your safety preferences.")
+        print("I will not recommend an unverified alternative.")
+        return
 
+    # Sort by fastest estimated delivery.
     dishes.sort(
         key=lambda dish: (
             dish["delivery_eta"]
@@ -927,6 +939,7 @@ async def main():
                 except Exception as error:
                     print("\nSomething went wrong while processing your request.")
                     print(f"Details: {error}")
+                    traceback.print_exc()
 
 
 if __name__ == "__main__":

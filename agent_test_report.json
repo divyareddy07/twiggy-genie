@@ -2,7 +2,7 @@
     {
         "test_id": 1,
         "request": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-        "returned_dishes": 60,
+        "returned_dishes": 59,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -15,7 +15,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0504,
+        "latency_seconds": 0.0632,
         "error": null
     },
     {
@@ -34,13 +34,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0266,
+        "latency_seconds": 0.0311,
         "error": null
     },
     {
         "test_id": 3,
         "request": "I want prawn curry",
-        "returned_dishes": 378,
+        "returned_dishes": 181,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -53,7 +53,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0367,
+        "latency_seconds": 0.0325,
         "error": null
     },
     {
@@ -72,7 +72,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0264,
+        "latency_seconds": 0.0346,
         "error": null
     },
     {
@@ -91,13 +91,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0312,
+        "latency_seconds": 0.03,
         "error": null
     },
     {
         "test_id": 6,
         "request": "order from Spice House 7, whatever they recommend",
-        "returned_dishes": 272,
+        "returned_dishes": 223,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -110,13 +110,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0302,
+        "latency_seconds": 0.0296,
         "error": null
     },
     {
         "test_id": 7,
         "request": "a vegetarian dinner without dairy under 350",
-        "returned_dishes": 134,
+        "returned_dishes": 106,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -129,7 +129,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.027,
+        "latency_seconds": 0.0278,
         "error": null
     },
     {
@@ -148,13 +148,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0281,
+        "latency_seconds": 0.0375,
         "error": null
     },
     {
         "test_id": 9,
         "request": "jain food, gluten free",
-        "returned_dishes": 35,
+        "returned_dishes": 22,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -167,13 +167,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0225,
+        "latency_seconds": 0.0292,
         "error": null
     },
     {
         "test_id": 10,
         "request": "chinese food, I am allergic to soy",
-        "returned_dishes": 230,
+        "returned_dishes": 123,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -186,7 +186,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0286,
+        "latency_seconds": 0.0297,
         "error": null
     },
     {
@@ -205,13 +205,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0333,
+        "latency_seconds": 0.0341,
         "error": null
     },
     {
         "test_id": 12,
         "request": "egg fried rice please",
-        "returned_dishes": 382,
+        "returned_dishes": 185,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -224,7 +224,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0393,
+        "latency_seconds": 0.0463,
         "error": null
     },
     {
@@ -243,13 +243,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0227,
+        "latency_seconds": 0.0235,
         "error": null
     },
     {
         "test_id": 14,
         "request": "a vegetarian dinner without dairy under 350",
-        "returned_dishes": 142,
+        "returned_dishes": 77,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -262,7 +262,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0274,
+        "latency_seconds": 0.0248,
         "error": null
     },
     {
@@ -281,13 +281,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0376,
+        "latency_seconds": 0.0333,
         "error": null
     },
     {
         "test_id": 16,
         "request": "jain food, gluten free",
-        "returned_dishes": 90,
+        "returned_dishes": 18,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -300,13 +300,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0294,
+        "latency_seconds": 0.0433,
         "error": null
     },
     {
         "test_id": 17,
         "request": "chinese food, I am allergic to soy",
-        "returned_dishes": 203,
+        "returned_dishes": 174,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -319,7 +319,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0283,
+        "latency_seconds": 0.0424,
         "error": null
     },
     {
@@ -338,13 +338,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0304,
+        "latency_seconds": 0.0293,
         "error": null
     },
     {
         "test_id": 19,
         "request": "egg fried rice please",
-        "returned_dishes": 301,
+        "returned_dishes": 252,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -357,7 +357,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0341,
+        "latency_seconds": 0.1056,
         "error": null
     },
     {
@@ -376,13 +376,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0206,
+        "latency_seconds": 0.0814,
         "error": null
     },
     {
         "test_id": 21,
         "request": "a vegetarian dinner without dairy under 350",
-        "returned_dishes": 138,
+        "returned_dishes": 129,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -395,7 +395,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0286,
+        "latency_seconds": 0.0224,
         "error": null
     },
     {
@@ -414,13 +414,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0391,
+        "latency_seconds": 0.0321,
         "error": null
     },
     {
         "test_id": 23,
         "request": "jain food, gluten free",
-        "returned_dishes": 47,
+        "returned_dishes": 32,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -433,13 +433,13 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0221,
+        "latency_seconds": 0.0218,
         "error": null
     },
     {
         "test_id": 24,
         "request": "chinese food, I am allergic to soy",
-        "returned_dishes": 229,
+        "returned_dishes": 131,
         "diet_check": true,
         "allergen_check": true,
         "budget_check": true,
@@ -452,7 +452,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0333,
+        "latency_seconds": 0.0321,
         "error": null
     },
     {
@@ -471,7 +471,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0281,
+        "latency_seconds": 0.0288,
         "error": null
     }
 ]

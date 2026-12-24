@@ -211,9 +211,24 @@ def filter_dishes(
     for row in rows:
         dish = dict(row)
 
+        # Safely read allergen information.
+        try:
+            raw_allergens = dish.get("allergens")
+            dish_allergens_list = json.loads(raw_allergens or "[]")
+
+            if not isinstance(dish_allergens_list, list):
+                dish_allergens_list = []
+        except (json.JSONDecodeError, TypeError):
+            dish_allergens_list = []
+
+        # Fail closed when allergy information is missing.
+        if blocked_allergens and not dish_allergens_list:
+            continue
+
         dish_allergens = {
-            item.lower()
-            for item in json.loads(dish["allergens"])
+            item.strip().lower()
+            for item in dish_allergens_list
+            if isinstance(item, str)
         }
 
         if dish["veg_type"] not in allowed:
@@ -225,8 +240,9 @@ def filter_dishes(
         if blocked_allergens.intersection(dish_allergens):
             continue
 
-        dish["allergens"] = json.loads(dish["allergens"])
+        dish["allergens"] = dish_allergens_list
         matching_dishes.append(dish)
+
 
     return json.dumps(matching_dishes, indent=2)
 
