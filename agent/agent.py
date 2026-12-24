@@ -254,15 +254,79 @@ def update_preferences(request):
     elif "spicy" in request:
         USER_PREFERENCES["min_spice"] = 3
 
+    allergen_words = {
+        "peanut": ["peanut", "peanuts"],
+        "milk": ["milk"],
+        "dairy": ["dairy"],
+        "egg": ["egg", "eggs"],
+        "gluten": ["gluten"],
+        "soy": ["soy"],
+        "shellfish": ["shellfish", "prawn", "prawns", "shrimp"],
+        "tree_nut": ["tree nut", "tree nuts"]
+    }
+
+    allergy_phrases = [
+        "allergic to",
+        "allergy to",
+        "cannot eat",
+        "can't eat"
+    ]
+
+    for allergen, words in allergen_words.items():
+        for word in words:
+            for phrase in allergy_phrases:
+                pattern = (
+                    rf"\b{re.escape(phrase)}\s+"
+                    rf"{re.escape(word)}\b"
+                )
+
+                if re.search(pattern, request):
+                    if allergen not in USER_PREFERENCES["allergens"]:
+                        USER_PREFERENCES["allergens"].append(allergen)
+
     print("\nYour preferences have been updated!")
     print(json.dumps(USER_PREFERENCES, indent=4))
 
 
 def get_tool_text(result):
+    """Extract text from an MCP tool response."""
+
+    if not result or not hasattr(result, "content"):
+        return ""
+
+    text_parts = []
+
     for content in result.content:
         if hasattr(content, "text"):
-            return content.text
-    return ""
+            text_parts.append(content.text)
+
+    return "\n".join(text_parts)
+
+
+def parse_tool_json(result, error_message):
+    """Safely parse JSON returned by an MCP tool."""
+
+    tool_text = get_tool_text(result)
+
+    if not tool_text:
+        print(error_message)
+        print("The MCP tool returned an empty response.")
+        return None
+
+    try:
+        data = json.loads(tool_text)
+    except json.JSONDecodeError:
+        print(error_message)
+        print("Actual tool response:")
+        print(tool_text)
+        return None
+
+    if isinstance(data, dict) and "error" in data:
+        print(error_message)
+        print(data["error"])
+        return None
+
+    return data
 
 
 async def show_cart(session, token):
@@ -278,13 +342,15 @@ async def show_cart(session, token):
         print(get_tool_text(result))
         return
 
-    try:
-        cart = json.loads(get_tool_text(result))
+    cart = parse_tool_json(
+        result,
+        "Unable to read your cart."
+    )
+
+    if cart is not None:
         print("\n========== YOUR CART ==========")
         print(json.dumps(cart, indent=4))
         print("===============================")
-    except json.JSONDecodeError:
-        print(get_tool_text(result))
 
 
 async def track_order(session, token):
@@ -311,17 +377,15 @@ async def track_order(session, token):
         print(get_tool_text(result))
         return
 
-    try:
-        order = json.loads(get_tool_text(result))
+    order = parse_tool_json(
+        result,
+        "Unable to read order tracking details."
+    )
+
+    if order is not None:
         print("\n========== ORDER TRACKING ==========")
         print(json.dumps(order, indent=4))
         print("====================================")
-
-        if "error" in order:
-            print("\n" + order["error"])
-
-    except json.JSONDecodeError:
-        print(get_tool_text(result))
 
 
 async def cancel_order(session, token):
@@ -356,14 +420,15 @@ async def cancel_order(session, token):
         print(get_tool_text(result))
         return
 
-    try:
-        order = json.loads(get_tool_text(result))
+    order = parse_tool_json(
+        result,
+        "Unable to read the cancellation response."
+    )
+
+    if order is not None:
         print("\n========== CANCELLATION RESULT ==========")
         print(json.dumps(order, indent=4))
         print("=========================================")
-
-    except json.JSONDecodeError:
-        print(get_tool_text(result))
 
 
 async def preview_order(session, token):
@@ -379,14 +444,12 @@ async def preview_order(session, token):
         print(get_tool_text(result))
         return
 
-    try:
-        preview = json.loads(get_tool_text(result))
-    except json.JSONDecodeError:
-        print("Unable to read the order preview.")
-        return
+    preview = parse_tool_json(
+        result,
+        "Unable to read the order preview."
+    )
 
-    if "error" in preview:
-        print(preview["error"])
+    if preview is None:
         return
 
     confirmation_id = preview.get("confirmation_id")
@@ -435,16 +498,15 @@ async def preview_order(session, token):
             print(get_tool_text(approval_result))
             return
 
-        try:
-            approval_data = json.loads(get_tool_text(approval_result))
-        except json.JSONDecodeError:
-            print("Unable to read the approval response.")
+        approval_data = parse_tool_json(
+            approval_result,
+            "Unable to read the approval response."
+        )
+
+        if approval_data is None:
             return
 
-        if (
-            "error" in approval_data
-            or not approval_data.get("approved", False)
-        ):
+        if not approval_data.get("approved", False):
             print("High-value approval was not successful.")
             print(json.dumps(approval_data, indent=4))
             return
@@ -474,14 +536,15 @@ async def preview_order(session, token):
         print(get_tool_text(order_result))
         return
 
-    try:
-        order = json.loads(get_tool_text(order_result))
+    order = parse_tool_json(
+        order_result,
+        "Unable to read the order result."
+    )
+
+    if order is not None:
         print("\n========== ORDER RESULT ==========")
         print(json.dumps(order, indent=4))
         print("==================================")
-
-    except json.JSONDecodeError:
-        print(get_tool_text(order_result))
 
 
 async def search_food(session, token, request):
@@ -491,7 +554,6 @@ async def search_food(session, token, request):
 
     preferences = understand_request(request)
 
-    # Detect requested food and declared allergy conflicts.
     conflict = detect_allergy_conflict(request, preferences)
 
     if conflict:
@@ -508,7 +570,6 @@ async def search_food(session, token, request):
             print("Search stopped. No dish was selected.")
             return
 
-    # Extract requested delivery-time limit.
     max_eta = extract_max_eta(request)
 
     print("\nYour preferences:")
@@ -536,19 +597,50 @@ async def search_food(session, token, request):
         print(get_tool_text(result))
         return
 
+    # Corrected MCP response handling
     try:
-        dishes = json.loads(get_tool_text(result))
+        tool_text = get_tool_text(result)
+
+        if not tool_text:
+            print("Dish search returned an empty response.")
+            return
+
+        dishes = json.loads(tool_text)
+
+        if isinstance(dishes, dict):
+            if "error" in dishes:
+                print("Dish search failed:", dishes["error"])
+                return
+
+            dishes = dishes.get(
+                "dishes",
+                dishes.get("results", [])
+            )
+
+        if not isinstance(dishes, list):
+            print("Unexpected dish results format:")
+            print(dishes)
+            return
+
     except json.JSONDecodeError:
-        print("Unable to read dish results.")
+        print("Dish search response could not be decoded as JSON.")
+        print("Actual tool response:")
+        print(tool_text)
+        return
+
+    except Exception as e:
+        print("Error reading dish results:", str(e))
         return
 
     if not dishes:
         print("\nNo dishes match all your safety preferences.")
+
         if preferences["allergens"]:
             print(
                 "Your allergen restrictions were applied:",
                 ", ".join(preferences["allergens"])
             )
+
         print("I will not recommend an unverified alternative.")
         return
 
@@ -572,7 +664,7 @@ async def search_food(session, token, request):
             dish["prep_minutes"], distance
         )
 
-    # Enforce the requested maximum ETA.
+    # Enforce requested maximum ETA.
     if max_eta is not None:
         dishes = [
             dish for dish in dishes
@@ -589,6 +681,25 @@ async def search_food(session, token, request):
                 "You can try a longer delivery time or a different request."
             )
             return
+            # TEMPORARY: Verify allergen filtering.
+        # Final safety check: never recommend dishes with blocked allergens.
+    blocked_allergens = {
+        item.lower() for item in preferences["allergens"]
+    }
+
+    safe_dishes = []
+
+    for dish in dishes:
+        dish_allergens = {
+            item.lower() for item in dish.get("allergens", [])
+        }
+
+        if blocked_allergens.intersection(dish_allergens):
+            continue
+
+        safe_dishes.append(dish)
+
+    dishes = safe_dishes
 
     dishes.sort(
         key=lambda dish: (
@@ -686,6 +797,11 @@ async def search_food(session, token, request):
             "quantity": quantity
         }
     )
+
+    if cart_result.isError:
+        print("Unable to add the dish to your cart.")
+        print(get_tool_text(cart_result))
+        return
 
     print("\nCart response:")
     print(get_tool_text(cart_result))
