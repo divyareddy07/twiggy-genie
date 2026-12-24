@@ -229,7 +229,25 @@ The tested API workflow completed successfully.
 - Confirmed that authenticated restaurant search returned Hyderabad restaurants.
 
 **Result:** Remote MCP tool discovery and authenticated restaurant search passed.
+### Remote MCP Allergen Safety Test — 24 December 2026
 
+Tested the deployed MCP `filter_dishes` tool using a customer token with:
+- Diet: Vegetarian
+- Allergen restriction: Peanut
+- Maximum budget: ₹500
+- Minimum spice level: 1
+- Maximum preparation time: 60 minutes
+
+**Results:**
+- Total returned dishes: 180.
+- Peanut-containing dishes returned: 0.
+- Dishes with missing allergen labels: 0.
+- Non-vegetarian dishes returned: 0.
+- Over-budget dishes returned: 0.
+
+**Result:** All four automated safety checks passed.
+
+This validates the tested filtering response and allergen metadata. It does not guarantee protection against undeclared ingredients or kitchen cross-contact.
 ### Browser Application Test
 
 The deployed browser application was tested for:
