@@ -198,18 +198,20 @@ Results from `agent/evaluate.py`:
 - Average latency: 0.0033 seconds.
 - Average tool calls: 0 (direct database evaluation).
 
-### MCP Evaluation
+**MCP Evaluation**
 
-Results from `agent/test_agent.py`:
+Latest results from `agent/test_agent.py`:
 
-- 25/25 MCP evaluation cases passed.
+- 40/40 evaluation cases passed.
 - 0 reported policy violations.
-- Total MCP tool calls: 25.
-- Average latency: 0.0305 seconds.
+- Task success: 100%.
+- Total MCP tool calls: 40.
+- Average latency: 0.0282 seconds.
 - External API cost: ₹0.
 
-**Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate test expectations and request text rather than executing complete end-to-end conversations. The results should not be interpreted as proof of 100% end-to-end agent accuracy.
+All recorded evaluation checks passed.
 
+**Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate test expectations and request text rather than executing complete end-to-end conversations. These results should not be interpreted as proof of 100% end-to-end agent accuracy.
 ### Live API Test — 23 December 2026
 
 - Created a test user and verified an empty cart.
