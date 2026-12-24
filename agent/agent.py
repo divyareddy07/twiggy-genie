@@ -4,7 +4,9 @@ import json
 import os
 import re
 import math
+import token
 import traceback
+from urllib import request
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
@@ -349,10 +351,14 @@ async def show_cart(session, token):
         print("===============================")
 
 
-async def track_order(session, token):
-    order_id = input(
-        "\nPlease enter your order ID: "
-    ).strip()
+
+async def track_order(session, token, order_id=None):
+    if order_id is None:
+        order_id = input(
+            "\nPlease enter your order ID: "
+        ).strip()
+
+    order_id = str(order_id).strip()
 
     if not order_id.isdigit():
         print("Invalid order ID. Please enter a numeric ID.")
@@ -383,11 +389,13 @@ async def track_order(session, token):
         print(json.dumps(order, indent=4))
         print("====================================")
 
+async def cancel_order(session, token, order_id=None):
+    if order_id is None:
+        order_id = input(
+            "\nPlease enter the order ID to cancel: "
+        ).strip()
 
-async def cancel_order(session, token):
-    order_id = input(
-        "\nPlease enter the order ID to cancel: "
-    ).strip()
+    order_id = str(order_id).strip()
 
     if not order_id.isdigit():
         print("Invalid order ID. Please enter a numeric ID.")
@@ -678,7 +686,7 @@ async def search_food(session, token, request):
             return
 
     # Final safety check: exclude dishes with blocked allergens.
-        blocked_allergens = {
+    blocked_allergens = {
         item.strip().lower()
         for item in preferences.get("allergens", [])
         if isinstance(item, str)
@@ -920,8 +928,13 @@ async def main():
                         ).strip()
                         update_preferences(update_request)
 
-                    elif request in cart_commands:
-                        await show_cart(session, token)
+                    elif request in tracking_commands:
+                        await track_order(session, token)
+
+                    elif request.startswith("track order ") or request.startswith("track my order "):
+                        order_id = request.split()[-1]
+                    
+                        await track_order(session, token, order_id)
 
                     elif request in preview_commands:
                         await preview_order(session, token)
@@ -929,8 +942,14 @@ async def main():
                     elif request in tracking_commands:
                         await track_order(session, token)
 
+                    
                     elif request in cancel_commands:
                         await cancel_order(session, token)
+
+                    
+                    elif request.startswith("cancel order ") or request.startswith("cancel my order "):
+                        order_id = request.split()[-1]
+                        await cancel_order(session, token, order_id)
 
                     elif needs_clarification(request):
                         ask_clarifying_question(request)
