@@ -165,7 +165,9 @@ The tools support restaurant discovery, menu filtering, cart management, order c
 - Diet and allergen validation before adding items.
 - Restaurant availability validation.
 - Confirmation ID ownership and expiry checks.
-- Confirmation IDs can only be used once.
+- Confirmation IDs are single-use for order placement.
+- High-value approval is idempotent: repeated approval requests do not create a new approval.
+- Confirmation ownership, expiry, and reuse are validated.
 - Additional approval for orders above ₹2,000.
 - Admin-only order status updates.
 - Order status transition validation.
@@ -187,7 +189,7 @@ The project includes two evaluation scripts:
 - `agent/evaluate.py`
 - `agent/test_agent.py`
 
-**Database-Level Evaluation**
+### Database-Level Evaluation
 
 Results from `agent/evaluate.py`:
 
@@ -198,7 +200,7 @@ Results from `agent/evaluate.py`:
 - Average latency: 0.0035 seconds.
 - Average tool calls: 0 (direct database evaluation).
 
-**MCP Evaluation**
+### MCP Evaluation
 
 Latest results from `agent/test_agent.py`:
 
@@ -206,21 +208,33 @@ Latest results from `agent/test_agent.py`:
 - 0 reported policy violations.
 - Task success: 100%.
 - Total MCP tool calls: 40.
-- Average latency: 0.0282 seconds.
+- Average latency: 0.0273 seconds.
 - External API cost: ₹0.
 
 All recorded evaluation checks passed.
 
 **Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate test expectations and request text rather than executing complete end-to-end conversations. These results should not be interpreted as proof of 100% end-to-end agent accuracy.
-### Live API Test — 23 December 2026
+
+### Local Order Workflow Test — 24 December 2026
 
 - Created a test user and verified an empty cart.
 - Retrieved the menu and added one Mysore Masala Dosa.
-- Previewed the order total of ₹343.
-- Confirmed the order and verified its `PLACED` status.
-- Cancelled the order and received `CANCELLED` from the API.
+- Previewed the order total of ₹272 in the local agent workflow.
+- Placed a test order and verified its `PLACED` status.
+- Tracked the order successfully.
+- Cancelled the test order and verified its `CANCELLED` status.
 
-The tested API workflow completed successfully.
+**Result:** The local order placement, tracking, and cancellation workflow completed successfully.
+
+### Live Remote MCP Order Test — 24 December 2026
+
+- Connected to the deployed Render MCP endpoint.
+- Added one Mysore Masala Dosa to a demo cart.
+- Previewed the total of ₹343.
+- Placed a demo order and verified its `PLACED` status.
+- Tracked the demo order successfully.
+
+This was a test workflow, not a real food delivery.
 
 ### Remote MCP Integration Test — 23 December 2026
 
@@ -231,9 +245,11 @@ The tested API workflow completed successfully.
 - Confirmed that authenticated restaurant search returned Hyderabad restaurants.
 
 **Result:** Remote MCP tool discovery and authenticated restaurant search passed.
+
 ### Remote MCP Allergen Safety Test — 24 December 2026
 
 Tested the deployed MCP `filter_dishes` tool using a customer token with:
+
 - Diet: Vegetarian
 - Allergen restriction: Peanut
 - Maximum budget: ₹500
@@ -241,6 +257,7 @@ Tested the deployed MCP `filter_dishes` tool using a customer token with:
 - Maximum preparation time: 60 minutes
 
 **Results:**
+
 - Total returned dishes: 180.
 - Peanut-containing dishes returned: 0.
 - Dishes with missing allergen labels: 0.
@@ -250,6 +267,22 @@ Tested the deployed MCP `filter_dishes` tool using a customer token with:
 **Result:** All four automated safety checks passed.
 
 This validates the tested filtering response and allergen metadata. It does not guarantee protection against undeclared ingredients or kitchen cross-contact.
+
+### Remote MCP High-Value Approval Test — 24 December 2026
+
+Tested the deployed high-value order approval workflow.
+
+- Created a demo cart totaling ₹2,058.
+- Verified automatic high-value order detection.
+- Confirmed that additional approval was required.
+- Successfully approved the confirmation ID.
+- Repeated the approval request using the same confirmation ID.
+- Verified that the server returned an "already approved" response.
+
+**Result:** All tested high-value approval checks passed on the deployed Render MCP server.
+
+No order was placed during this approval test.
+
 ### Browser Application Test
 
 The deployed browser application was tested for:
@@ -274,7 +307,7 @@ The application is deployed on Render.
 - **API documentation:** https://twiggy-genie-igjd.onrender.com/docs
 - **Remote MCP endpoint:** https://twiggy-genie-igjd.onrender.com/mcp
 
-Note: The free hosting plan may put the service to sleep when inactive, which can increase the first request's response time. The deployed SQLite database does not have persistent storage configured.
+**Note:** The free hosting plan may put the service to sleep when inactive, which can increase the first request's response time. The deployed SQLite database does not have persistent storage configured.
 
 ## 12. Future Improvements
 
