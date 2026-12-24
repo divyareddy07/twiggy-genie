@@ -421,7 +421,7 @@ async def genie_chat(
         "confirmation_id": None,
         "pending": None
     })
-
+    session.setdefault("awaiting_order_id", None)
     tool_calls = []
 
     async def run_tool(tool_name, arguments=None):
@@ -523,7 +523,41 @@ async def genie_chat(
             "tool_calls": tool_calls,
             "cart": None
         }
+        # Handle an order ID supplied after a follow-up question.
+    if session["awaiting_order_id"]:
+        order_match = re.search(r"\b(\d+)\b", message)
 
+        if not order_match:
+            return {
+                "reply": "Please enter a valid numeric order ID.",
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        order_id = int(order_match.group(1))
+        action = session["awaiting_order_id"]
+        session["awaiting_order_id"] = None
+
+        tool_name = (
+            "track_order" if action == "track"
+            else "cancel_order"
+        )
+
+        result = await run_tool(
+            tool_name,
+            {"order_id": order_id}
+        )
+
+        if action == "track":
+            reply = f"Order tracking details: {result}"
+        else:
+            reply = f"Order cancellation result: {result}"
+
+        return {
+            "reply": reply,
+            "tool_calls": tool_calls,
+            "cart": None
+        }
     # Greeting and help.
     if lower_message in {"hi", "hello", "hey", "help"}:
         return {
@@ -538,16 +572,17 @@ async def genie_chat(
         # Cancel an existing order.
     if "cancel" in lower_message:
         order_match = re.search(
-            r"\border\s*#?\s*(\d+)\b",
+            r"\border(?:\s+of)?\s*#?\s*(\d+)\b",
             lower_message
         )
 
         if not order_match:
+            session["awaiting_order_id"] = "cancel"
             return {
-                "reply": "Please provide an order ID. Example: Cancel order 11.",
-                "tool_calls": tool_calls,
-                "cart": None
-            }
+            "reply": "Please provide an order ID.",
+            "tool_calls": tool_calls,
+            "cart": None
+       }
 
         order_id = int(order_match.group(1))
 
@@ -564,13 +599,14 @@ async def genie_chat(
         # Track an existing order.
     if "track" in lower_message:
         order_match = re.search(
-            r"\border\s*#?\s*(\d+)\b",
+            r"\border(?:\s+of)?\s*#?\s*(\d+)\b",
             lower_message
         )
 
         if not order_match:
+            session["awaiting_order_id"] = "track"
             return {
-                "reply": "Please provide an order ID. Example: Track order 10.",
+                "reply": "Please provide an order ID.",
                 "tool_calls": tool_calls,
                 "cart": None
             }
@@ -598,9 +634,16 @@ async def genie_chat(
         }
 
     # Preview order.
-    if any(word in lower_message for word in [
-        "preview", "checkout", "place order", "confirm order"
-    ]):
+    if any(phrase in lower_message for phrase in [
+    "preview",
+    "checkout",
+    "place order",
+    "confirm order",
+    "order it",
+    "order now",
+    "proceed to order",
+    "ready to order"
+   ]):
         preview = await run_tool("preview_order")
 
         if isinstance(preview, dict) and preview.get("error"):
@@ -653,11 +696,30 @@ async def genie_chat(
             "cart": None
         }
 
-    # Add a dish using its dish ID.
+        # Add a dish using its dish ID.
     dish_match = re.search(r"\bD\d+\b", message, re.IGNORECASE)
 
     if dish_match:
         dish_id = dish_match.group(0).upper()
+
+        explicit_add = any(phrase in lower_message for phrase in [
+            "add",
+            "select",
+            "choose"
+        ])
+
+        if (
+            not explicit_add
+            and lower_message.strip() != dish_id.lower()
+        ):
+            return {
+                "reply": (
+                    f"Do you want to add {dish_id} to your cart? "
+                    f"Say 'add {dish_id}' to confirm."
+                ),
+                "tool_calls": tool_calls,
+                "cart": None
+            }
 
         quantity_match = re.search(
             r"\b(?:quantity|qty|add)\s*(\d+)\b",
@@ -688,7 +750,6 @@ async def genie_chat(
             "tool_calls": tool_calls,
             "cart": cart
         }
-
     # Show restaurants.
     if "restaurant" in lower_message:
         restaurants = await run_tool("search_restaurants")
