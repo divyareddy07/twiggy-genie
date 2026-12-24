@@ -195,7 +195,7 @@ Results from `agent/evaluate.py`:
 - 186/186 database-level checks passed.
 - Check pass rate: 100%.
 - 4,182 unsafe dishes filtered.
-- Average latency: 0.0035 seconds.
+- Average latency: 0.0033 seconds.
 - Average tool calls: 0 (direct database evaluation).
 
 ### MCP Evaluation
@@ -205,7 +205,7 @@ Results from `agent/test_agent.py`:
 - 25/25 MCP evaluation cases passed.
 - 0 reported policy violations.
 - Total MCP tool calls: 25.
-- Average latency: 0.0337 seconds.
+- Average latency: 0.0305 seconds.
 - External API cost: ₹0.
 
 **Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate test expectations and request text rather than executing complete end-to-end conversations. The results should not be interpreted as proof of 100% end-to-end agent accuracy.
