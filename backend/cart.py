@@ -399,7 +399,6 @@ def update_order_status(user_id, order_id, new_status):
     connection = get_connection()
     cursor = connection.cursor()
 
-    # Admin can update any existing order.
     cursor.execute(
         "SELECT status FROM orders WHERE id = ?",
         (order_id,)
@@ -458,12 +457,14 @@ def approve_high_value_order(user_id, confirmation_id):
     if confirmation["used"]:
         connection.close()
         return {"error": "This confirmation has already been used"}
+
     if confirmation["high_value_approved"]:
         connection.close()
         return {
             "message": "High-value order was already approved",
             "approved": True
         }
+
     if confirmation["expires_at"] < time.time():
         connection.close()
         return {"error": "Confirmation has expired"}
@@ -486,4 +487,70 @@ def approve_high_value_order(user_id, confirmation_id):
     return {
         "message": "High-value order approved successfully",
         "approved": True
+    }
+
+
+def remove_from_cart(user_id, dish_id, quantity=None):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        SELECT quantity
+        FROM cart_items
+        WHERE user_id = ? AND dish_id = ?
+        """,
+        (user_id, dish_id)
+    )
+
+    item = cursor.fetchone()
+
+    if item is None:
+        connection.close()
+        return {"error": "This dish is not in your cart"}
+
+    current_quantity = item["quantity"]
+
+    if quantity is not None:
+        if quantity < 1:
+            connection.close()
+            return {"error": "Quantity must be at least 1"}
+
+        if quantity < current_quantity:
+            new_quantity = current_quantity - quantity
+
+            cursor.execute(
+                """
+                UPDATE cart_items
+                SET quantity = ?
+                WHERE user_id = ? AND dish_id = ?
+                """,
+                (new_quantity, user_id, dish_id)
+            )
+
+            connection.commit()
+            connection.close()
+
+            return {
+                "message": "Cart quantity reduced successfully",
+                "dish_id": dish_id,
+                "quantity_removed": quantity,
+                "remaining_quantity": new_quantity
+            }
+
+    cursor.execute(
+        """
+        DELETE FROM cart_items
+        WHERE user_id = ? AND dish_id = ?
+        """,
+        (user_id, dish_id)
+    )
+
+    connection.commit()
+    connection.close()
+
+    return {
+        "message": "Item removed from cart successfully",
+        "dish_id": dish_id,
+        "quantity_removed": current_quantity
     }

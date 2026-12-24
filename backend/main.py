@@ -2,17 +2,20 @@
 from fastapi import FastAPI, Query, Request
 import os
 import re
+import json
+
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 from pydantic import BaseModel
 
 from database.connection import get_connection
-from fastapi import Header, HTTPException
 
-from fastapi import Depends
+from fastapi import Header, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
 from backend.cart import (
     add_to_cart,
+    remove_from_cart,
     view_cart,
     preview_cart,
     place_order,
@@ -21,11 +24,15 @@ from backend.cart import (
     approve_high_value_order,
     update_order_status
 )
+
 from backend.auth import create_user, get_user_by_token, revoke_token
+
 from contextlib import asynccontextmanager
 from mcp_server.server import mcp
 from pathlib import Path
 from fastapi.responses import FileResponse
+
+
 mcp_app = mcp.streamable_http_app()
 
 
@@ -40,7 +47,9 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
 security = HTTPBearer()
+
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -56,6 +65,8 @@ def get_current_user(
         )
 
     return user
+
+
 def get_current_admin(
     user: dict = Depends(get_current_user)
 ):
@@ -66,13 +77,18 @@ def get_current_admin(
         )
 
     return user
+
+
 class UserProfile(BaseModel):
     diet: str
     allergens: list[str] = []
     city: str
     budget: float = 500
+
+
 class ChatRequest(BaseModel):
     message: str
+
 
 @app.post("/api/eval/token")
 def generate_token(profile: UserProfile):
@@ -117,10 +133,12 @@ def search_restaurants(city: str = Query(...)):
         "restaurants": restaurants
     }
 
+
 @app.get("/menu/{restaurant_id}")
 def get_menu(restaurant_id: str):
     connection = get_connection()
     cursor = connection.cursor()
+
     cursor.execute(
         "SELECT id, name, is_open FROM restaurants WHERE id = ?",
         (restaurant_id,)
@@ -157,8 +175,6 @@ def get_menu(restaurant_id: str):
         "total_dishes": len(dishes),
         "menu": dishes
     }
-
-import json
 
 
 @app.get("/filter-dishes")
@@ -244,6 +260,8 @@ def filter_dishes(
         "total_dishes": len(filtered_dishes),
         "dishes": filtered_dishes
     }
+
+
 @app.post("/cart/add")
 def add_cart_item(
     dish_id: str,
@@ -257,12 +275,41 @@ def add_cart_item(
     )
 
     if "error" in result:
-        raise HTTPException(status_code=400, detail=result["error"])
+        raise HTTPException(
+            status_code=400,
+            detail=result["error"]
+        )
 
     return result
+
+
+# Remove a dish or reduce its quantity from the cart.
+@app.delete("/cart/{dish_id}")
+def remove_cart_item(
+    dish_id: str,
+    quantity: int | None = Query(default=None, ge=1),
+    user: dict = Depends(get_current_user)
+):
+    result = remove_from_cart(
+        user_id=user["id"],
+        dish_id=dish_id,
+        quantity=quantity
+    )
+
+    if "error" in result:
+        raise HTTPException(
+            status_code=400,
+            detail=result["error"]
+        )
+
+    return result
+
+
 @app.get("/cart")
 def get_cart(user: dict = Depends(get_current_user)):
     return view_cart(user_id=user["id"])
+
+
 @app.get("/cart/preview")
 def get_cart_preview(
     user: dict = Depends(get_current_user)
@@ -276,6 +323,8 @@ def get_cart_preview(
         )
 
     return result
+
+
 @app.post("/orders/confirm")
 def confirm_order(
     confirmation_id: str,
@@ -293,6 +342,8 @@ def confirm_order(
         )
 
     return result
+
+
 @app.get("/orders/{order_id}")
 def get_order_tracking(
     order_id: int,
@@ -310,6 +361,8 @@ def get_order_tracking(
         )
 
     return result
+
+
 @app.post("/orders/{order_id}/cancel")
 def cancel_customer_order(
     order_id: int,
@@ -327,6 +380,8 @@ def cancel_customer_order(
         )
 
     return result
+
+
 @app.put("/orders/{order_id}/status")
 def change_order_status(
     order_id: int,
@@ -340,9 +395,14 @@ def change_order_status(
     )
 
     if "error" in result:
-        raise HTTPException(status_code=400, detail=result["error"])
+        raise HTTPException(
+            status_code=400,
+            detail=result["error"]
+        )
 
     return result
+
+
 @app.post("/api/token/revoke")
 def revoke_current_token(
     credentials: HTTPAuthorizationCredentials = Depends(security),
@@ -359,6 +419,8 @@ def revoke_current_token(
     return {
         "message": "Token revoked successfully"
     }
+
+
 @app.post("/orders/approve-high-value")
 def approve_high_value(
     confirmation_id: str,
@@ -370,14 +432,26 @@ def approve_high_value(
     )
 
     if "error" in result:
-        raise HTTPException(status_code=400, detail=result["error"])
+        raise HTTPException(
+            status_code=400,
+            detail=result["error"]
+        )
 
     return result
+
+
 @app.get("/app", include_in_schema=False)
 def web_app():
-    frontend_file = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
+    frontend_file = (
+        Path(__file__).resolve().parent.parent
+        / "frontend"
+        / "index.html"
+    )
+
     return FileResponse(frontend_file)
-# Chat session state, separated by user ID
+
+
+# Chat session state, separated by user ID.
 chat_sessions = {}
 
 
@@ -419,6 +493,7 @@ async def call_mcp_tool(token, tool_name, arguments=None):
             except json.JSONDecodeError:
                 return response_text
 
+
 @app.post("/api/chat")
 async def genie_chat(
     chat: ChatRequest,
@@ -441,6 +516,7 @@ async def genie_chat(
         "confirmation_id": None,
         "pending": None
     })
+
     session.setdefault("awaiting_order_id", None)
     tool_calls = []
 
@@ -457,11 +533,13 @@ async def genie_chat(
                 tool_name,
                 arguments
             )
+
             tool_calls[-1]["status"] = "success"
             return result
 
         except Exception as exc:
             tool_calls[-1]["status"] = "failed"
+
             raise HTTPException(
                 status_code=502,
                 detail=f"MCP tool {tool_name} failed: {str(exc)}"
@@ -503,6 +581,7 @@ async def genie_chat(
                 if isinstance(result, dict) and result.get("error"):
                     session["pending"] = None
                     session["confirmation_id"] = None
+
                     return {
                         "reply": result["error"],
                         "tool_calls": tool_calls,
@@ -543,7 +622,8 @@ async def genie_chat(
             "tool_calls": tool_calls,
             "cart": None
         }
-        # Handle an order ID supplied after a follow-up question.
+
+    # Handle an order ID supplied after a follow-up question.
     if session["awaiting_order_id"]:
         order_match = re.search(r"\b(\d+)\b", message)
 
@@ -578,18 +658,69 @@ async def genie_chat(
             "tool_calls": tool_calls,
             "cart": None
         }
+
     # Greeting and help.
     if lower_message in {"hi", "hello", "hey", "help"}:
         return {
             "reply": (
                 "Welcome to Twiggy Genie! You can ask me to find food, "
                 "show restaurants, add a dish by ID, view your cart, "
-                "preview an order, track an order, or cancel an order."
+                "remove a dish from your cart, preview an order, "
+                "track an order, or cancel an order."
             ),
             "tool_calls": tool_calls,
             "cart": None
         }
-        # Cancel an existing order.
+
+    # Remove an item from the cart.
+    if "remove" in lower_message or "delete" in lower_message:
+        dish_match = re.search(r"\bD\d+\b", message, re.IGNORECASE)
+
+        if not dish_match:
+            return {
+                "reply": (
+                    "Please provide the dish ID you want to remove, "
+                    "for example: remove D0001."
+                ),
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        dish_id = dish_match.group(0).upper()
+
+        quantity_match = re.search(
+            r"\b(?:quantity|qty|remove)\s*(\d+)\b",
+            lower_message
+        )
+
+        arguments = {"dish_id": dish_id}
+
+        if quantity_match:
+            quantity = int(quantity_match.group(1))
+
+            if quantity < 1 or quantity > 20:
+                return {
+                    "reply": "Choose a quantity between 1 and 20.",
+                    "tool_calls": tool_calls,
+                    "cart": None
+                }
+
+            arguments["quantity"] = quantity
+
+        result = await run_tool(
+            "remove_from_cart",
+            arguments
+        )
+
+        cart = await run_tool("view_cart")
+
+        return {
+            "reply": f"Cart removal result: {result}",
+            "tool_calls": tool_calls,
+            "cart": cart
+        }
+
+    # Cancel an existing order.
     if "cancel" in lower_message:
         order_match = re.search(
             r"\border(?:\s+of)?\s*#?\s*(\d+)\b",
@@ -598,11 +729,12 @@ async def genie_chat(
 
         if not order_match:
             session["awaiting_order_id"] = "cancel"
+
             return {
-            "reply": "Please provide an order ID.",
-            "tool_calls": tool_calls,
-            "cart": None
-       }
+                "reply": "Please provide an order ID.",
+                "tool_calls": tool_calls,
+                "cart": None
+            }
 
         order_id = int(order_match.group(1))
 
@@ -616,7 +748,8 @@ async def genie_chat(
             "tool_calls": tool_calls,
             "cart": None
         }
-        # Track an existing order.
+
+    # Track an existing order.
     if "track" in lower_message:
         order_match = re.search(
             r"\border(?:\s+of)?\s*#?\s*(\d+)\b",
@@ -625,6 +758,7 @@ async def genie_chat(
 
         if not order_match:
             session["awaiting_order_id"] = "track"
+
             return {
                 "reply": "Please provide an order ID.",
                 "tool_calls": tool_calls,
@@ -643,6 +777,7 @@ async def genie_chat(
             "tool_calls": tool_calls,
             "cart": None
         }
+
     # View cart.
     if "cart" in lower_message:
         cart = await run_tool("view_cart")
@@ -655,15 +790,15 @@ async def genie_chat(
 
     # Preview order.
     if any(phrase in lower_message for phrase in [
-    "preview",
-    "checkout",
-    "place order",
-    "confirm order",
-    "order it",
-    "order now",
-    "proceed to order",
-    "ready to order"
-   ]):
+        "preview",
+        "checkout",
+        "place order",
+        "confirm order",
+        "order it",
+        "order now",
+        "proceed to order",
+        "ready to order"
+    ]):
         preview = await run_tool("preview_order")
 
         if isinstance(preview, dict) and preview.get("error"):
@@ -698,6 +833,7 @@ async def genie_chat(
 
         if high_value:
             session["pending"] = "approve_high_value"
+
             reply = (
                 f"Order preview: {preview}\n"
                 "This order is above ₹2,000. Say yes to approve it. "
@@ -705,6 +841,7 @@ async def genie_chat(
             )
         else:
             session["pending"] = "place_order"
+
             reply = (
                 f"Order preview: {preview}\n"
                 "Say yes to place the order, or no to stop."
@@ -716,7 +853,7 @@ async def genie_chat(
             "cart": None
         }
 
-        # Add a dish using its dish ID.
+    # Add a dish using its dish ID.
     dish_match = re.search(r"\bD\d+\b", message, re.IGNORECASE)
 
     if dish_match:
@@ -770,6 +907,7 @@ async def genie_chat(
             "tool_calls": tool_calls,
             "cart": cart
         }
+
     # Show restaurants.
     if "restaurant" in lower_message:
         restaurants = await run_tool("search_restaurants")
@@ -857,6 +995,3 @@ async def genie_chat(
 
 
 app.mount("/", mcp_app)
-
-
-

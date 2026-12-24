@@ -1,16 +1,16 @@
-
 import asyncio
 import json
 import os
 import re
 import math
-import token
 import traceback
-from urllib import request
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
+
+# Local MCP server
+MCP_URL = "http://127.0.0.1:8001/mcp"
 
 # Demo delivery location: Electronic City, Bengaluru
 USER_LAT = 12.840711
@@ -24,6 +24,26 @@ USER_PREFERENCES = {
     "allergens": []
 }
 
+CONVERSATION_STATE = {
+    "last_added_dish": None,
+    "last_added_quantity": 0
+}
+
+ALLERGEN_WORDS = {
+    "peanut": ["peanut", "peanuts"],
+    "milk": ["milk"],
+    "dairy": ["dairy"],
+    "egg": ["egg", "eggs"],
+    "gluten": ["gluten"],
+    "soy": ["soy", "soya"],
+    "shellfish": ["shellfish", "prawn", "prawns", "shrimp"],
+    "tree_nut": ["tree nut", "tree nuts"]
+}
+
+
+# ==================================================
+# DISTANCE AND DELIVERY ETA
+# ==================================================
 
 def calculate_distance(lat1, lon1, lat2, lon2):
     earth_radius = 6371
@@ -41,7 +61,13 @@ def calculate_distance(lat1, lon1, lat2, lon2):
         * math.sin(dlon / 2) ** 2
     )
 
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    a = min(1, max(0, a))
+
+    c = 2 * math.atan2(
+        math.sqrt(a),
+        math.sqrt(1 - a)
+    )
+
     return earth_radius * c
 
 
@@ -51,30 +77,31 @@ def calculate_delivery_eta(prep_minutes, distance_km):
 
 
 def extract_max_eta(request):
-    """Extract an explicit delivery-time limit from the request."""
-
     request = request.lower()
 
     patterns = [
         r"(?:within|in|under|below|less than)\s*(\d+)\s*"
         r"(?:minutes?|mins?)\b",
-        r"(?:arrive|arrives|delivered|delivery)\s*(?:in|within|under)\s*"
-        r"(\d+)\s*(?:minutes?|mins?)\b",
-        r"(?:arrive|arrives|delivered|delivery)\s*(?:within|in)\s*"
-        r"(\d+)\s*(?:minutes?|mins?)\b"
+
+        r"(?:arrive|arrives|delivered|delivery)\s*"
+        r"(?:in|within|under)\s*(\d+)\s*"
+        r"(?:minutes?|mins?)\b"
     ]
 
     for pattern in patterns:
         match = re.search(pattern, request)
+
         if match:
             return int(match.group(1))
 
     return None
 
 
-def needs_clarification(request):
-    request = request.lower().strip()
+# ==================================================
+# CLARIFICATION AND PREFERENCES
+# ==================================================
 
+def needs_clarification(request):
     vague_requests = {
         "something nice",
         "something good",
@@ -86,7 +113,7 @@ def needs_clarification(request):
         "get me something"
     }
 
-    return request in vague_requests
+    return request.lower().strip() in vague_requests
 
 
 def ask_clarifying_question(request):
@@ -99,11 +126,13 @@ def ask_clarifying_question(request):
         )
 
     elif request in {
-        "something nice", "something good", "anything", "surprise me"
+        "something nice", "something good",
+        "anything", "surprise me"
     }:
         print(
             "\nWhat type of food would you prefer? "
-            "For example, South Indian, Chinese, North Indian or biryani."
+            "For example, South Indian, Chinese, "
+            "North Indian or biryani."
         )
 
     else:
@@ -113,51 +142,7 @@ def ask_clarifying_question(request):
         )
 
 
-def understand_request(request):
-    """Understand diet, budget, spice and allergen preferences."""
-
-    global USER_PREFERENCES
-
-    request = request.lower()
-
-    # Dietary preference
-    if "jain" in request:
-        USER_PREFERENCES["diet"] = "jain"
-    elif "nonveg" in request or "non-veg" in request:
-        USER_PREFERENCES["diet"] = "nonveg"
-    elif "eggetarian" in request:
-        USER_PREFERENCES["diet"] = "eggetarian"
-    elif "vegetarian" in request or " veg" in request:
-        USER_PREFERENCES["diet"] = "veg"
-
-    # Budget
-    budget_match = re.search(
-    r"(?:under|below|less than)\s*(?:₹|rs\.?|inr)?\s*(\d+)",
-    request,
-    re.IGNORECASE
-)
-
-    if budget_match:
-        USER_PREFERENCES["budget"] = int(budget_match.group(1))
-
-    # Spice preference
-    if "not spicy" in request or "mild" in request:
-        USER_PREFERENCES["min_spice"] = 1
-    elif any(word in request for word in ["spicy", "hot", "spice"]):
-        USER_PREFERENCES["min_spice"] = 3
-
-    # Allergen recognition
-    allergen_words = {
-        "peanut": ["peanut", "peanuts"],
-        "milk": ["milk"],
-        "dairy": ["dairy"],
-        "egg": ["egg", "eggs"],
-        "gluten": ["gluten"],
-        "soy": ["soy", "soya"],
-        "shellfish": ["shellfish", "prawn", "prawns", "shrimp"],
-        "tree_nut": ["tree nut", "tree nuts"]
-    }
-
+def update_allergens(request):
     allergy_phrases = [
         "allergic to",
         "allergy to",
@@ -166,45 +151,64 @@ def understand_request(request):
         "can't eat",
         "avoid",
         "without",
-        "no"
+        "no "
     ]
 
-    has_allergy_context = any(
-        phrase in request for phrase in allergy_phrases
+    if not any(phrase in request for phrase in allergy_phrases):
+        return
+
+    for allergen, words in ALLERGEN_WORDS.items():
+        for word in words:
+            if re.search(rf"\b{re.escape(word)}\b", request):
+                if allergen not in USER_PREFERENCES["allergens"]:
+                    USER_PREFERENCES["allergens"].append(allergen)
+                break
+
+
+def understand_request(request):
+    request = request.lower()
+
+    # Dietary preference
+    if "jain" in request:
+        USER_PREFERENCES["diet"] = "jain"
+
+    elif "nonveg" in request or "non-veg" in request:
+        USER_PREFERENCES["diet"] = "nonveg"
+
+    elif "eggetarian" in request:
+        USER_PREFERENCES["diet"] = "eggetarian"
+
+    elif "vegetarian" in request or re.search(r"\bveg\b", request):
+        USER_PREFERENCES["diet"] = "veg"
+
+    # Budget
+    budget_match = re.search(
+        r"(?:under|below|less than|budget(?:\s+to)?)"
+        r"\s*(?:₹|rs\.?|inr)?\s*(\d+)",
+        request,
+        re.IGNORECASE
     )
 
-    if has_allergy_context:
-        for allergen, words in allergen_words.items():
-            for word in words:
-                pattern = rf"\b{re.escape(word)}\b"
+    if budget_match:
+        USER_PREFERENCES["budget"] = int(budget_match.group(1))
 
-                if re.search(pattern, request):
-                    if allergen not in USER_PREFERENCES["allergens"]:
-                        USER_PREFERENCES["allergens"].append(allergen)
+    # Spice preference
+    if "not spicy" in request or "mild" in request:
+        USER_PREFERENCES["min_spice"] = 1
 
-    # IMPORTANT: Return the updated preferences
+    elif any(word in request for word in ["spicy", "hot", "spice"]):
+        USER_PREFERENCES["min_spice"] = 3
+
+    update_allergens(request)
+
     return USER_PREFERENCES.copy()
 
 
-
 def detect_allergy_conflict(request, preferences):
-    """Check whether requested food mentions a declared allergen."""
-
     request = request.lower()
 
-    allergen_words = {
-        "peanut": ["peanut", "peanuts"],
-        "milk": ["milk"],
-        "dairy": ["dairy"],
-        "egg": ["egg", "eggs"],
-        "gluten": ["gluten"],
-        "soy": ["soy"],
-        "shellfish": ["shellfish", "prawn", "prawns", "shrimp"],
-        "tree_nut": ["tree nut", "tree nuts"]
-    }
-
     for allergen in preferences.get("allergens", []):
-        words = allergen_words.get(allergen, [allergen])
+        words = ALLERGEN_WORDS.get(allergen, [allergen])
 
         for word in words:
             if re.search(rf"\b{re.escape(word)}\b", request):
@@ -214,81 +218,29 @@ def detect_allergy_conflict(request, preferences):
 
 
 def reset_preferences():
-    global USER_PREFERENCES
-
-    USER_PREFERENCES = {
+    USER_PREFERENCES.update({
         "diet": "veg",
         "budget": 500,
         "min_spice": 1,
         "allergens": []
-    }
+    })
 
     print("\nYour preferences have been reset!")
     print(json.dumps(USER_PREFERENCES, indent=4))
 
 
 def update_preferences(request):
-    global USER_PREFERENCES
-
-    request = request.lower()
-
-    budget_match = re.search(
-    r"(?:to|under|below)\s*(?:₹|rs\.?|inr)?\s*(\d+)",
-    request,
-    re.IGNORECASE
-)
-
-    if "budget" in request and budget_match:
-        USER_PREFERENCES["budget"] = int(budget_match.group(1))
-
-    if "diet" in request:
-        if "jain" in request:
-            USER_PREFERENCES["diet"] = "jain"
-        elif "nonveg" in request or "non-veg" in request:
-            USER_PREFERENCES["diet"] = "nonveg"
-        elif "eggetarian" in request:
-            USER_PREFERENCES["diet"] = "eggetarian"
-        elif "vegetarian" in request or "veg" in request:
-            USER_PREFERENCES["diet"] = "veg"
-
-    if "mild" in request or "not spicy" in request:
-        USER_PREFERENCES["min_spice"] = 1
-    elif "spicy" in request:
-        USER_PREFERENCES["min_spice"] = 3
-
-    allergen_words = {
-        "peanut": ["peanut", "peanuts"],
-        "milk": ["milk"],
-        "dairy": ["dairy"],
-        "egg": ["egg", "eggs"],
-        "gluten": ["gluten"],
-        "soy": ["soy", "soya"],
-        "shellfish": ["shellfish", "prawn", "prawns", "shrimp"],
-        "tree_nut": ["tree nut", "tree nuts"]
-    }
-
-    allergy_phrases = [
-        "allergic to",
-        "allergy to",
-        "allergies to",
-        "cannot eat",
-        "can't eat"
-    ]
-
-    if any(phrase in request for phrase in allergy_phrases):
-        for allergen, words in allergen_words.items():
-            for word in words:
-                if re.search(rf"\b{re.escape(word)}\b", request):
-                    if allergen not in USER_PREFERENCES["allergens"]:
-                        USER_PREFERENCES["allergens"].append(allergen)
+    understand_request(request)
 
     print("\nYour preferences have been updated!")
     print(json.dumps(USER_PREFERENCES, indent=4))
 
 
-def get_tool_text(result):
-    """Extract text from an MCP tool response."""
+# ==================================================
+# MCP RESPONSE HELPERS
+# ==================================================
 
+def get_tool_text(result):
     if not result or not hasattr(result, "content"):
         return ""
 
@@ -302,7 +254,10 @@ def get_tool_text(result):
 
 
 def parse_tool_json(result, error_message):
-    """Safely parse JSON returned by an MCP tool."""
+    if result.isError:
+        print(error_message)
+        print(get_tool_text(result))
+        return None
 
     tool_text = get_tool_text(result)
 
@@ -313,6 +268,7 @@ def parse_tool_json(result, error_message):
 
     try:
         data = json.loads(tool_text)
+
     except json.JSONDecodeError:
         print(error_message)
         print("Actual tool response:")
@@ -327,6 +283,10 @@ def parse_tool_json(result, error_message):
     return data
 
 
+# ==================================================
+# VIEW CART
+# ==================================================
+
 async def show_cart(session, token):
     print("\nFetching your cart...")
 
@@ -334,11 +294,6 @@ async def show_cart(session, token):
         "view_cart",
         {"token": token}
     )
-
-    if result.isError:
-        print("Unable to fetch your cart.")
-        print(get_tool_text(result))
-        return
 
     cart = parse_tool_json(
         result,
@@ -351,6 +306,70 @@ async def show_cart(session, token):
         print("===============================")
 
 
+# ==================================================
+# REMOVE FROM CART
+# ==================================================
+
+async def handle_remove_from_cart(session, token, request):
+    parts = request.split()
+
+    if not parts or parts[0] not in {"remove", "delete"}:
+        return False
+
+    if len(parts) != 2:
+        print("\nUse: remove D0463")
+        print("This removes all quantities of that dish.")
+        return True
+
+    dish_id = parts[1].upper()
+
+    confirmation = input(
+        f"\nRemove all of {dish_id} from your cart? (yes/no): "
+    ).strip().lower()
+
+    if confirmation not in {"yes", "y"}:
+        print("\nNo changes made to your cart.")
+        return True
+
+    result = await session.call_tool(
+        "remove_from_cart",
+        {
+            "token": token,
+            "dish_id": dish_id
+        }
+    )
+
+    if result.isError:
+        print("\nUnable to remove the dish.")
+        print(get_tool_text(result))
+        return True
+
+    response = parse_tool_json(
+        result,
+        "Unable to remove the dish."
+    )
+
+    if response is None:
+        return True
+
+    print("\n========== REMOVE ITEM RESULT ==========")
+    print(json.dumps(response, indent=4))
+    print("========================================")
+
+    last_dish = CONVERSATION_STATE["last_added_dish"]
+
+    if last_dish and last_dish["id"].upper() == dish_id:
+        CONVERSATION_STATE["last_added_dish"] = None
+        CONVERSATION_STATE["last_added_quantity"] = 0
+
+    await show_cart(session, token)
+
+    return True
+
+
+# ==================================================
+# TRACK ORDER
+# ==================================================
 
 async def track_order(session, token, order_id=None):
     if order_id is None:
@@ -374,11 +393,6 @@ async def track_order(session, token, order_id=None):
         }
     )
 
-    if result.isError:
-        print("Unable to track your order.")
-        print(get_tool_text(result))
-        return
-
     order = parse_tool_json(
         result,
         "Unable to read order tracking details."
@@ -388,6 +402,11 @@ async def track_order(session, token, order_id=None):
         print("\n========== ORDER TRACKING ==========")
         print(json.dumps(order, indent=4))
         print("====================================")
+
+
+# ==================================================
+# CANCEL ORDER
+# ==================================================
 
 async def cancel_order(session, token, order_id=None):
     if order_id is None:
@@ -402,10 +421,11 @@ async def cancel_order(session, token, order_id=None):
         return
 
     approval = input(
-        f"\nAre you sure you want to cancel order {order_id}? (yes/no): "
+        f"\nAre you sure you want to cancel order "
+        f"{order_id}? (yes/no): "
     ).strip().lower()
 
-    if approval not in ["yes", "y"]:
+    if approval not in {"yes", "y"}:
         print("\nCancellation stopped. Your order was not changed.")
         return
 
@@ -419,14 +439,9 @@ async def cancel_order(session, token, order_id=None):
         }
     )
 
-    if result.isError:
-        print("Unable to cancel the order.")
-        print(get_tool_text(result))
-        return
-
     order = parse_tool_json(
         result,
-        "Unable to read the cancellation response."
+        "Unable to cancel the order."
     )
 
     if order is not None:
@@ -434,6 +449,10 @@ async def cancel_order(session, token, order_id=None):
         print(json.dumps(order, indent=4))
         print("=========================================")
 
+
+# ==================================================
+# PREVIEW AND PLACE ORDER
+# ==================================================
 
 async def preview_order(session, token):
     print("\nPreparing your order preview...")
@@ -443,17 +462,25 @@ async def preview_order(session, token):
         {"token": token}
     )
 
-    if result.isError:
-        print("Unable to preview your order.")
-        print(get_tool_text(result))
-        return
-
     preview = parse_tool_json(
         result,
         "Unable to read the order preview."
     )
 
     if preview is None:
+        return
+
+    current_budget = USER_PREFERENCES["budget"]
+    cart_total = float(preview.get("total", 0))
+
+    if cart_total > current_budget:
+        print("\n========== BUDGET WARNING ==========")
+        print(f"Your budget: Rs. {current_budget}")
+        print(f"Cart total: Rs. {cart_total}")
+        print("Your cart exceeds your budget.")
+        print("Please remove some items before placing the order.")
+        print("No order has been placed.")
+        print("====================================")
         return
 
     confirmation_id = preview.get("confirmation_id")
@@ -473,17 +500,18 @@ async def preview_order(session, token):
     high_value = (
         preview.get("high_value_order", False)
         or preview.get("requires_extra_confirmation", False)
-        or float(preview.get("total", 0)) > 2000
+        or cart_total > 2000
     )
 
     if high_value:
-        print("\nWARNING: This order is above Rs. 2,000.")
+        print("\nWARNING: This is a high-value order.")
 
         high_value_approval = input(
-            "Do you explicitly approve this high-value order? (yes/no): "
+            "Do you explicitly approve this high-value order? "
+            "(yes/no): "
         ).strip().lower()
 
-        if high_value_approval not in ["yes", "y"]:
+        if high_value_approval not in {"yes", "y"}:
             print("\nHigh-value order not approved. Nothing was placed.")
             return
 
@@ -497,14 +525,9 @@ async def preview_order(session, token):
             }
         )
 
-        if approval_result.isError:
-            print("High-value approval failed.")
-            print(get_tool_text(approval_result))
-            return
-
         approval_data = parse_tool_json(
             approval_result,
-            "Unable to read the approval response."
+            "High-value approval failed."
         )
 
         if approval_data is None:
@@ -521,7 +544,7 @@ async def preview_order(session, token):
         "\nDo you want to place this order? (yes/no): "
     ).strip().lower()
 
-    if approval not in ["yes", "y"]:
+    if approval not in {"yes", "y"}:
         print("\nOrder cancelled. Nothing was placed.")
         return
 
@@ -535,14 +558,9 @@ async def preview_order(session, token):
         }
     )
 
-    if order_result.isError:
-        print("Order placement failed.")
-        print(get_tool_text(order_result))
-        return
-
     order = parse_tool_json(
         order_result,
-        "Unable to read the order result."
+        "Order placement failed."
     )
 
     if order is not None:
@@ -550,6 +568,13 @@ async def preview_order(session, token):
         print(json.dumps(order, indent=4))
         print("==================================")
 
+        CONVERSATION_STATE["last_added_dish"] = None
+        CONVERSATION_STATE["last_added_quantity"] = 0
+
+
+# ==================================================
+# SEARCH FOOD AND ADD TO CART
+# ==================================================
 
 async def search_food(session, token, request):
     if not request:
@@ -562,15 +587,15 @@ async def search_food(session, token, request):
 
     if conflict:
         print(
-            f"\nWarning: Your requested food may contain {conflict}, "
-            "which you are allergic to."
+            f"\nWarning: Your requested food may contain "
+            f"{conflict}, which you are allergic to."
         )
 
         choice = input(
             "Would you like me to find safe alternatives? (yes/no): "
         ).strip().lower()
 
-        if choice not in ["yes", "y"]:
+        if choice not in {"yes", "y"}:
             print("Search stopped. No dish was selected.")
             return
 
@@ -596,47 +621,26 @@ async def search_food(session, token, request):
         }
     )
 
-    if result.isError:
-        print("Error while searching for dishes.")
-        print(get_tool_text(result))
+    dishes = parse_tool_json(
+        result,
+        "Error while searching for dishes."
+    )
+
+    if dishes is None:
         return
 
-    try:
-        tool_text = get_tool_text(result)
+    if isinstance(dishes, dict):
+        dishes = dishes.get(
+            "dishes",
+            dishes.get("results", [])
+        )
 
-        if not tool_text:
-            print("Dish search returned an empty response.")
-            return
-
-        dishes = json.loads(tool_text)
-
-        if isinstance(dishes, dict):
-            if "error" in dishes:
-                print("Dish search failed:", dishes["error"])
-                return
-
-            dishes = dishes.get(
-                "dishes",
-                dishes.get("results", [])
-            )
-
-        if not isinstance(dishes, list):
-            print("Unexpected dish results format:")
-            print(dishes)
-            return
-
-    except json.JSONDecodeError:
-        print("Dish search response could not be decoded as JSON.")
-        print("Actual tool response:")
-        print(tool_text)
-        return
-
-    except Exception as e:
-        print("Error reading dish results:", str(e))
+    if not isinstance(dishes, list):
+        print("Unexpected dish results format.")
         return
 
     if not dishes:
-        print("\nNo dishes match all your safety preferences.")
+        print("\nNo dishes match your preferences.")
 
         if preferences["allergens"]:
             print(
@@ -647,7 +651,7 @@ async def search_food(session, token, request):
         print("I will not recommend an unverified alternative.")
         return
 
-    # Calculate estimated delivery time for each dish.
+    # Calculate estimated delivery time.
     for dish in dishes:
         lat = dish.get("restaurant_lat")
         lng = dish.get("restaurant_lng")
@@ -664,7 +668,8 @@ async def search_food(session, token, request):
         dish["distance_km"] = round(distance, 2)
 
         dish["delivery_eta"] = calculate_delivery_eta(
-            dish["prep_minutes"], distance
+            dish["prep_minutes"],
+            distance
         )
 
     # Enforce requested maximum ETA.
@@ -677,15 +682,16 @@ async def search_food(session, token, request):
 
         if not dishes:
             print(
-                f"\nNo matching dishes can be estimated to arrive "
-                f"within {max_eta} minutes."
+                f"\nNo matching dishes can be estimated to "
+                f"arrive within {max_eta} minutes."
             )
             print(
-                "You can try a longer delivery time or a different request."
+                "You can try a longer delivery time "
+                "or a different request."
             )
             return
 
-    # Final safety check: exclude dishes with blocked allergens.
+    # Final allergen check.
     blocked_allergens = {
         item.strip().lower()
         for item in preferences.get("allergens", [])
@@ -697,11 +703,6 @@ async def search_food(session, token, request):
     for dish in dishes:
         raw_allergens = dish.get("allergens")
 
-        # Reject dishes when allergen information is missing.
-        if blocked_allergens and not raw_allergens:
-            continue
-
-        # Reject malformed allergen information.
         if not isinstance(raw_allergens, list):
             continue
 
@@ -717,6 +718,7 @@ async def search_food(session, token, request):
         safe_dishes.append(dish)
 
     dishes = safe_dishes
+
     if not dishes:
         print("\nNo dishes match all your safety preferences.")
         print("I will not recommend an unverified alternative.")
@@ -761,7 +763,7 @@ async def search_food(session, token, request):
     selected_dish = next(
         (
             dish for dish in displayed_dishes
-            if dish["id"] == selected_id
+            if dish["id"].upper() == selected_id
         ),
         None
     )
@@ -776,13 +778,22 @@ async def search_food(session, token, request):
 
     if not quantity_text:
         quantity = 1
+
     elif not quantity_text.isdigit() or int(quantity_text) < 1:
         print("Invalid quantity.")
         return
+
     else:
         quantity = int(quantity_text)
 
     total_price = selected_dish["price"] * quantity
+
+    if total_price > USER_PREFERENCES["budget"]:
+        print("\nBudget warning!")
+        print(f"Your budget: Rs. {USER_PREFERENCES['budget']}")
+        print(f"Selected dish total: Rs. {total_price}")
+        print("Please select a smaller quantity.")
+        return
 
     print("\n========== ORDER SUMMARY ==========")
     print(f"Dish: {selected_dish['name']}")
@@ -805,7 +816,7 @@ async def search_food(session, token, request):
         "\nDo you want to add this dish to your cart? (yes/no): "
     ).strip().lower()
 
-    if confirmation not in ["yes", "y"]:
+    if confirmation not in {"yes", "y"}:
         print("\nOkay! Your cart has not been changed.")
         return
 
@@ -820,14 +831,139 @@ async def search_food(session, token, request):
         }
     )
 
-    if cart_result.isError:
-        print("Unable to add the dish to your cart.")
-        print(get_tool_text(cart_result))
+    cart_response = parse_tool_json(
+        cart_result,
+        "Unable to add the dish to your cart."
+    )
+
+    if cart_response is None:
         return
 
     print("\nCart response:")
-    print(get_tool_text(cart_result))
+    print(json.dumps(cart_response, indent=4))
 
+    CONVERSATION_STATE["last_added_dish"] = selected_dish
+    CONVERSATION_STATE["last_added_quantity"] = quantity
+
+
+# ==================================================
+# QUANTITY FOLLOW-UP
+# ==================================================
+
+async def handle_quantity_followup(session, token, request):
+    last_dish = CONVERSATION_STATE["last_added_dish"]
+    previous_quantity = CONVERSATION_STATE["last_added_quantity"]
+
+    if last_dish is None:
+        return False
+
+    number_words = {
+        "one": 1,
+        "two": 2,
+        "three": 3,
+        "four": 4,
+        "five": 5
+    }
+
+    words = request.split()
+    target_quantity = None
+    additional_quantity = None
+
+    if "more" in words:
+        for word in words:
+            if word.isdigit():
+                additional_quantity = int(word)
+                break
+
+            if word in number_words:
+                additional_quantity = number_words[word]
+                break
+
+        if additional_quantity is None:
+            additional_quantity = 1
+
+    elif any(word in words for word in ["make", "change", "increase"]):
+        for word in words:
+            if word.isdigit():
+                target_quantity = int(word)
+                break
+
+            if word in number_words:
+                target_quantity = number_words[word]
+                break
+
+    else:
+        return False
+
+    if target_quantity is not None:
+        additional_quantity = target_quantity - previous_quantity
+
+        if additional_quantity <= 0:
+            print(
+                f"\nYour last added quantity is {previous_quantity} "
+                f"of {last_dish['name']}."
+            )
+            print("Use the remove command to remove the dish.")
+            return True
+
+    if additional_quantity is None or additional_quantity < 1:
+        return False
+
+    new_quantity = previous_quantity + additional_quantity
+    extra_price = last_dish["price"] * additional_quantity
+    new_total = last_dish["price"] * new_quantity
+
+    if new_total > USER_PREFERENCES["budget"]:
+        print("\nBudget warning!")
+        print(f"Your budget: Rs. {USER_PREFERENCES['budget']}")
+        print(f"New dish total: Rs. {new_total}")
+        print("This quantity exceeds your budget.")
+        return True
+
+    print("\n========== QUANTITY UPDATE ==========")
+    print(f"Dish: {last_dish['name']}")
+    print(f"Current quantity: {previous_quantity}")
+    print(f"Additional quantity: {additional_quantity}")
+    print(f"New total quantity: {new_quantity}")
+    print(f"Additional cost: Rs. {extra_price}")
+    print("=====================================")
+
+    confirmation = input(
+        "\nConfirm adding the extra quantity? (yes/no): "
+    ).strip().lower()
+
+    if confirmation not in {"yes", "y"}:
+        print("No changes made to your cart.")
+        return True
+
+    result = await session.call_tool(
+        "add_to_cart",
+        {
+            "token": token,
+            "dish_id": last_dish["id"],
+            "quantity": additional_quantity
+        }
+    )
+
+    response = parse_tool_json(
+        result,
+        "Unable to update your cart."
+    )
+
+    if response is None:
+        return True
+
+    CONVERSATION_STATE["last_added_quantity"] = new_quantity
+
+    print("\nQuantity updated successfully!")
+    print(json.dumps(response, indent=4))
+
+    return True
+
+
+# ==================================================
+# MAIN AGENT
+# ==================================================
 
 async def main():
     token = os.getenv("TWIGGY_TOKEN")
@@ -874,7 +1010,7 @@ async def main():
     }
 
     async with streamablehttp_client(
-        "http://127.0.0.1:8002/mcp"
+        MCP_URL
     ) as (read_stream, write_stream, _):
 
         async with ClientSession(read_stream, write_stream) as session:
@@ -903,15 +1039,22 @@ async def main():
                     continue
 
                 if request in help_commands:
-                    print("\nYou can try these commands:")
+                    print("\n========== TWIGGY GENIE HELP ==========")
                     print("- Find spicy vegetarian food under 300")
                     print("- Find food that arrives within 30 minutes")
+                    print("- I am allergic to peanuts")
                     print("- Show my cart")
+                    print("- Remove D0463")
+                    print("- Make it 2")
+                    print("- Add 1 more")
                     print("- Preview my order")
                     print("- Track my order")
                     print("- Cancel my order")
+                    print("- Show my preferences")
+                    print("- Update my preferences")
                     print("- Reset preferences")
                     print("- Exit")
+                    print("=======================================")
                     continue
 
                 try:
@@ -926,30 +1069,44 @@ async def main():
                         update_request = input(
                             "\nWhat preference would you like to change? "
                         ).strip()
+
                         update_preferences(update_request)
+
+                    elif request in cart_commands:
+                        await show_cart(session, token)
 
                     elif request in tracking_commands:
                         await track_order(session, token)
 
-                    elif request.startswith("track order ") or request.startswith("track my order "):
+                    elif (
+                        request.startswith("track order ")
+                        or request.startswith("track my order ")
+                    ):
                         order_id = request.split()[-1]
-                    
                         await track_order(session, token, order_id)
 
                     elif request in preview_commands:
                         await preview_order(session, token)
 
-                    elif request in tracking_commands:
-                        await track_order(session, token)
-
-                    
                     elif request in cancel_commands:
                         await cancel_order(session, token)
 
-                    
-                    elif request.startswith("cancel order ") or request.startswith("cancel my order "):
+                    elif (
+                        request.startswith("cancel order ")
+                        or request.startswith("cancel my order ")
+                    ):
                         order_id = request.split()[-1]
                         await cancel_order(session, token, order_id)
+
+                    elif await handle_remove_from_cart(
+                        session, token, request
+                    ):
+                        continue
+
+                    elif await handle_quantity_followup(
+                        session, token, request
+                    ):
+                        continue
 
                     elif needs_clarification(request):
                         ask_clarifying_question(request)
@@ -958,7 +1115,10 @@ async def main():
                         await search_food(session, token, request)
 
                 except Exception as error:
-                    print("\nSomething went wrong while processing your request.")
+                    print(
+                        "\nSomething went wrong while "
+                        "processing your request."
+                    )
                     print(f"Details: {error}")
                     traceback.print_exc()
 

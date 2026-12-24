@@ -8,6 +8,7 @@ from database.connection import get_connection
 from backend.auth import get_user_by_token
 from backend.cart import (
     add_to_cart,
+    remove_from_cart,
     view_cart,
     preview_cart,
     place_order,
@@ -267,7 +268,26 @@ def add_dish_to_cart(
     )
 
     return json.dumps(result, indent=2)
+@mcp.tool(name="remove_from_cart")
+def remove_user_cart_item(
+    token: str,
+    dish_id: str,
+    quantity: int | None = None
+) -> str:
+    """Remove a dish or reduce its quantity in the authenticated user's cart."""
 
+    user = get_user_by_token(token)
+
+    if user is None:
+        return "Error: Invalid or expired token."
+
+    result = remove_from_cart(
+        user_id=user["id"],
+        dish_id=dish_id,
+        quantity=quantity
+    )
+
+    return json.dumps(result, indent=2)
 
 @mcp.tool(name="view_cart")
 def view_user_cart(token: str) -> str:
