@@ -458,7 +458,12 @@ def approve_high_value_order(user_id, confirmation_id):
     if confirmation["used"]:
         connection.close()
         return {"error": "This confirmation has already been used"}
-
+    if confirmation["high_value_approved"]:
+        connection.close()
+        return {
+            "message": "High-value order was already approved",
+            "approved": True
+        }
     if confirmation["expires_at"] < time.time():
         connection.close()
         return {"error": "Confirmation has expired"}
