@@ -1,13 +1,4 @@
-from backend.cart import (
-    add_to_cart,
-    view_cart,
-    preview_cart,
-    place_order,
-    track_order,
-    cancel_order,
-    approve_high_value_order,
-    update_order_status
-)
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -107,7 +98,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="trackingDetails"></div>
 </section>
 </main>
+<section class="panel hidden" id="chatPanel">
+    <h2>Genie Chat</h2>
 
+    <div id="chatMessages"
+         style="min-height: 120px; max-height: 350px; overflow-y: auto;">
+        <p>Genie: Hi! What would you like to order?</p>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask Genie about food..."
+            style="flex: 1;"
+        >
+        <button type="button" id="sendChatButton">Send</button>
+    </div>
+
+    <h3>Tool Activity</h3>
+    <div id="chatToolTrace"></div>
+</section>
 <script>
 let token = null;
 let confirmationId = null;
@@ -169,6 +180,7 @@ async function register() {
     showMessage("Welcome! Your profile is ready.");
     show("restaurantPanel");
     show("cartPanel");
+    show("chatPanel");
     show("trackingPanel");
     await loadRestaurants();
   } catch (error) {
@@ -392,7 +404,56 @@ async function cancelOrder() {
     showMessage(error.message);
   }
 }
+async function sendChat() {
+  const input = $("chatInput");
+  const message = input.value.trim();
+  if (!message) return;
 
+  const button = $("sendChatButton");
+  button.disabled = true;
+
+  function addMessage(sender, content) {
+    const line = document.createElement("p");
+    line.textContent = `${sender}: ${content}`;
+    line.style.whiteSpace = "pre-wrap";
+    $("chatMessages").appendChild(line);
+    $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+  }
+
+  addMessage("You", message);
+  input.value = "";
+
+  try {
+    const data = await api("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    }, true);
+
+    addMessage("Genie", data.reply);
+
+    $("chatToolTrace").textContent = (data.tool_calls || [])
+      .map(call => `${call.tool}: ${call.status}`)
+      .join("\n") || "No tools called.";
+
+    if (data.cart) {
+      await loadCart();
+    }
+  } catch (error) {
+    addMessage("Error", error.message);
+  } finally {
+    button.disabled = false;
+    input.focus();
+  }
+}
+
+$("sendChatButton").addEventListener("click", sendChat);
+$("chatInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    sendChat();
+  }
+});
 window.addEventListener("DOMContentLoaded", () => {
   token = sessionStorage.getItem("twiggy_token");
   if (token) {

@@ -1,5 +1,9 @@
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
+import os
+import re
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
 from pydantic import BaseModel
 
 from database.connection import get_connection
@@ -14,6 +18,7 @@ from backend.cart import (
     place_order,
     track_order,
     cancel_order,
+    approve_high_value_order,
     update_order_status
 )
 from backend.auth import create_user, get_user_by_token, revoke_token
@@ -66,7 +71,8 @@ class UserProfile(BaseModel):
     allergens: list[str] = []
     city: str
     budget: float = 500
-
+class ChatRequest(BaseModel):
+    message: str
 
 @app.post("/api/eval/token")
 def generate_token(profile: UserProfile):
@@ -351,7 +357,425 @@ def approve_high_value(
 def web_app():
     frontend_file = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
     return FileResponse(frontend_file)
+# Chat session state, separated by user ID
+chat_sessions = {}
+
+
+async def call_mcp_tool(token, tool_name, arguments=None):
+    """Call an existing Twiggy Genie MCP tool."""
+
+    port = os.environ.get("PORT", "8002")
+    mcp_url = f"http://127.0.0.1:{port}/mcp"
+
+    tool_arguments = {"token": token}
+
+    if arguments:
+        tool_arguments.update(arguments)
+
+    async with streamablehttp_client(mcp_url) as (
+        read_stream,
+        write_stream,
+        _
+    ):
+        async with ClientSession(read_stream, write_stream) as session:
+            await session.initialize()
+
+            result = await session.call_tool(
+                tool_name,
+                arguments=tool_arguments
+            )
+
+            if result.isError:
+                raise Exception(f"MCP tool failed: {tool_name}")
+
+            response_text = "\n".join(
+                item.text
+                for item in result.content
+                if hasattr(item, "text")
+            )
+
+            try:
+                return json.loads(response_text)
+            except json.JSONDecodeError:
+                return response_text
+
+@app.post("/api/chat")
+async def genie_chat(
+    chat: ChatRequest,
+    user: dict = Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    message = chat.message.strip()
+
+    if not message:
+        raise HTTPException(
+            status_code=400,
+            detail="Message cannot be empty."
+        )
+
+    user_id = user["id"]
+    token = credentials.credentials
+
+    session = chat_sessions.setdefault(user_id, {
+        "candidates": [],
+        "confirmation_id": None,
+        "pending": None
+    })
+
+    tool_calls = []
+
+    async def run_tool(tool_name, arguments=None):
+        tool_calls.append({
+            "tool": tool_name,
+            "arguments": arguments or {},
+            "status": "running"
+        })
+
+        try:
+            result = await call_mcp_tool(
+                token,
+                tool_name,
+                arguments
+            )
+            tool_calls[-1]["status"] = "success"
+            return result
+
+        except Exception as exc:
+            tool_calls[-1]["status"] = "failed"
+            raise HTTPException(
+                status_code=502,
+                detail=f"MCP tool {tool_name} failed: {str(exc)}"
+            )
+
+    lower_message = message.lower()
+
+    yes_words = {
+        "yes", "yes please", "confirm", "confirm order",
+        "place order", "proceed", "go ahead", "okay", "ok"
+    }
+
+    no_words = {
+        "no", "no thanks", "cancel", "stop", "not now",
+        "don't", "do not"
+    }
+
+    # Handle pending order confirmation.
+    if session["pending"]:
+        if lower_message in no_words:
+            session["pending"] = None
+            session["confirmation_id"] = None
+
+            return {
+                "reply": "Okay. I have not placed the order.",
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        if lower_message in yes_words:
+            confirmation_id = session["confirmation_id"]
+
+            if session["pending"] == "approve_high_value":
+                result = await run_tool(
+                    "approve_high_value_order",
+                    {"confirmation_id": confirmation_id}
+                )
+
+                if isinstance(result, dict) and result.get("error"):
+                    session["pending"] = None
+                    session["confirmation_id"] = None
+                    return {
+                        "reply": result["error"],
+                        "tool_calls": tool_calls,
+                        "cart": None
+                    }
+
+                session["pending"] = "place_order"
+
+                return {
+                    "reply": (
+                        "Additional approval completed. "
+                        "Please say yes again to place your order."
+                    ),
+                    "tool_calls": tool_calls,
+                    "cart": None
+                }
+
+            if session["pending"] == "place_order":
+                result = await run_tool(
+                    "place_order",
+                    {"confirmation_id": confirmation_id}
+                )
+
+                session["pending"] = None
+                session["confirmation_id"] = None
+                session["candidates"] = []
+
+                cart = await run_tool("view_cart")
+
+                return {
+                    "reply": f"Order placed successfully: {result}",
+                    "tool_calls": tool_calls,
+                    "cart": cart
+                }
+
+        return {
+            "reply": "Please reply yes to confirm or no to stop.",
+            "tool_calls": tool_calls,
+            "cart": None
+        }
+
+    # Greeting and help.
+    if lower_message in {"hi", "hello", "hey", "help"}:
+        return {
+            "reply": (
+                "Welcome to Twiggy Genie! You can ask me to find food, "
+                "show restaurants, add a dish by ID, view your cart, "
+                "preview an order, track an order, or cancel an order."
+            ),
+            "tool_calls": tool_calls,
+            "cart": None
+        }
+        # Cancel an existing order.
+    if "cancel" in lower_message:
+        order_match = re.search(
+            r"\border\s*#?\s*(\d+)\b",
+            lower_message
+        )
+
+        if not order_match:
+            return {
+                "reply": "Please provide an order ID. Example: Cancel order 11.",
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        order_id = int(order_match.group(1))
+
+        result = await run_tool(
+            "cancel_order",
+            {"order_id": order_id}
+        )
+
+        return {
+            "reply": f"Order cancellation result: {result}",
+            "tool_calls": tool_calls,
+            "cart": None
+        }
+        # Track an existing order.
+    if "track" in lower_message:
+        order_match = re.search(
+            r"\border\s*#?\s*(\d+)\b",
+            lower_message
+        )
+
+        if not order_match:
+            return {
+                "reply": "Please provide an order ID. Example: Track order 10.",
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        order_id = int(order_match.group(1))
+
+        result = await run_tool(
+            "track_order",
+            {"order_id": order_id}
+        )
+
+        return {
+            "reply": f"Order tracking details: {result}",
+            "tool_calls": tool_calls,
+            "cart": None
+        }
+    # View cart.
+    if "cart" in lower_message:
+        cart = await run_tool("view_cart")
+
+        return {
+            "reply": f"Your current cart: {cart}",
+            "tool_calls": tool_calls,
+            "cart": cart
+        }
+
+    # Preview order.
+    if any(word in lower_message for word in [
+        "preview", "checkout", "place order", "confirm order"
+    ]):
+        preview = await run_tool("preview_order")
+
+        if isinstance(preview, dict) and preview.get("error"):
+            return {
+                "reply": preview["error"],
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        if not isinstance(preview, dict):
+            return {
+                "reply": f"Order preview: {preview}",
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        confirmation_id = preview.get("confirmation_id")
+
+        if not confirmation_id:
+            return {
+                "reply": f"Order preview: {preview}",
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        session["confirmation_id"] = confirmation_id
+
+        high_value = (
+            preview.get("requires_extra_confirmation", False)
+            or preview.get("high_value_order", False)
+        )
+
+        if high_value:
+            session["pending"] = "approve_high_value"
+            reply = (
+                f"Order preview: {preview}\n"
+                "This order is above ₹2,000. Say yes to approve it. "
+                "I will ask for another confirmation before placing it."
+            )
+        else:
+            session["pending"] = "place_order"
+            reply = (
+                f"Order preview: {preview}\n"
+                "Say yes to place the order, or no to stop."
+            )
+
+        return {
+            "reply": reply,
+            "tool_calls": tool_calls,
+            "cart": None
+        }
+
+    # Add a dish using its dish ID.
+    dish_match = re.search(r"\bD\d+\b", message, re.IGNORECASE)
+
+    if dish_match:
+        dish_id = dish_match.group(0).upper()
+
+        quantity_match = re.search(
+            r"\b(?:quantity|qty|add)\s*(\d+)\b",
+            lower_message
+        )
+
+        quantity = int(quantity_match.group(1)) if quantity_match else 1
+
+        if quantity < 1 or quantity > 20:
+            return {
+                "reply": "Choose a quantity between 1 and 20.",
+                "tool_calls": tool_calls,
+                "cart": None
+            }
+
+        result = await run_tool(
+            "add_to_cart",
+            {
+                "dish_id": dish_id,
+                "quantity": quantity
+            }
+        )
+
+        cart = await run_tool("view_cart")
+
+        return {
+            "reply": f"Cart updated: {result}",
+            "tool_calls": tool_calls,
+            "cart": cart
+        }
+
+    # Show restaurants.
+    if "restaurant" in lower_message:
+        restaurants = await run_tool("search_restaurants")
+
+        return {
+            "reply": f"Restaurants in your city: {restaurants}",
+            "tool_calls": tool_calls,
+            "cart": None
+        }
+
+    # Search dishes using the user's saved profile.
+    budget = float(user.get("budget") or 500)
+
+    requested_budget = re.search(
+        r"(?:under|below|less than|within)\s*₹?\s*(\d+)",
+        lower_message
+    )
+
+    if requested_budget:
+        budget = min(
+            budget,
+            float(requested_budget.group(1))
+        )
+
+    diet = user.get("diet") or "veg"
+
+    if "jain" in lower_message:
+        diet = "jain"
+    elif "non veg" in lower_message or "non-veg" in lower_message:
+        diet = "nonveg"
+    elif "eggetarian" in lower_message:
+        diet = "eggetarian"
+    elif "vegetarian" in lower_message or "veg food" in lower_message:
+        diet = "veg"
+
+    dishes = await run_tool(
+        "filter_dishes",
+        {
+            "diet": diet,
+            "allergens": [],
+            "max_budget": budget,
+            "min_spice": 1,
+            "max_prep_minutes": 60
+        }
+    )
+
+    if not isinstance(dishes, list):
+        return {
+            "reply": f"Could not read dish results: {dishes}",
+            "tool_calls": tool_calls,
+            "cart": None
+        }
+
+    session["candidates"] = dishes[:20]
+
+    if not dishes:
+        reply = (
+            f"No matching dishes found within your budget of ₹{budget:.0f}."
+        )
+    else:
+        options = []
+
+        for dish in dishes[:8]:
+            dish_id = dish.get("id", dish.get("dish_id", ""))
+            name = dish.get("name", "Unnamed dish")
+            price = dish.get("price", "Price unavailable")
+            restaurant = dish.get("restaurant_name", "")
+
+            options.append(
+                f"{dish_id}: {name} — ₹{price} ({restaurant})"
+            )
+
+        reply = (
+            "Here are matching dishes:\n"
+            + "\n".join(options)
+            + "\n\nSend a dish ID to add it to your cart, "
+            "for example D0001."
+        )
+
+    return {
+        "reply": reply,
+        "tool_calls": tool_calls,
+        "cart": None
+    }
+
+
 app.mount("/", mcp_app)
 
 
-    
+
