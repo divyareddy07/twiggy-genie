@@ -16,7 +16,7 @@ The project uses a Python-based rule-driven agent, FastAPI backend, Model Contex
 - Allergen filtering and safety validation.
 - Budget and spice-level filtering.
 - Estimated delivery time calculation.
-- Add items to cart and view cart.
+- Add items to cart, remove items from cart, and view cart.
 - Preview orders before placing them.
 - Secure confirmation ID validation and expiry.
 - Additional approval for orders above ₹2,000.
@@ -24,7 +24,21 @@ The project uses a Python-based rule-driven agent, FastAPI backend, Model Contex
 - Admin-only order status updates.
 - Browser-based food ordering interface.
 - User preference handling in the Genie agent.
+### Feature Status
 
+**Implemented and tested:**
+- Restaurant search and menu browsing.
+- Dish filtering by diet, allergens, budget, and spice level.
+- Cart addition, removal, and viewing.
+- Order preview, confirmation, placement, tracking, and cancellation.
+- High-value order approval.
+- MCP tool integration and agent preference handling.
+- Admin-only order status updates.
+
+**Planned improvements:**
+- Persistent cloud database.
+- More advanced natural-language understanding.
+- Expanded automated end-to-end testing.
 ## 3. Technology Stack
 
 - Python 3.11
@@ -127,7 +141,22 @@ The application provides the following endpoints:
 
 Open another terminal and activate the virtual environment.
 
-Create a test user and obtain a bearer token using the `POST /api/eval/token` endpoint.
+Create a test user and obtain a bearer token using the POST /api/eval/token endpoint.
+
+Example request (PowerShell):
+
+$body = @{
+    diet = "veg"
+    allergens = @("peanut")
+    city = "Hyderabad"
+    budget = 500
+} | ConvertTo-Json
+
+$response = Invoke-RestMethod -Uri "https://twiggy-genie-igjd.onrender.com/api/eval/token" -Method Post -ContentType "application/json" -Body $body
+
+$response
+
+The response contains the generated customer token. Keep it private and never commit it to GitHub.
 
 Set the token in PowerShell:
 
@@ -143,18 +172,19 @@ python -m agent.agent
 
 ## 8. MCP Tools
 
-The MCP server provides 10 tools:
+The MCP server provides 11 tools:
 
 1. `search_restaurants`
 2. `get_menu`
 3. `filter_dishes`
 4. `add_to_cart`
-5. `view_cart`
-6. `preview_order`
-7. `approve_high_value_order`
-8. `place_order`
-9. `track_order`
-10. `cancel_order`
+5. `remove_from_cart`
+6. `view_cart`
+7. `preview_order`
+8. `approve_high_value_order`
+9. `place_order`
+10. `track_order`
+11. `cancel_order`
 
 The tools support restaurant discovery, menu filtering, cart management, order confirmation, tracking, and cancellation.
 
@@ -239,7 +269,7 @@ This was a test workflow, not a real food delivery.
 ### Remote MCP Integration Test — 23 December 2026
 
 - Connected to the deployed Render MCP endpoint using the Python MCP client.
-- Verified that all 10 MCP tools were discovered successfully.
+- Verified that all 11 MCP tools were discovered successfully.
 - Created a Hyderabad customer token using the deployed `/api/eval/token` endpoint.
 - Called `search_restaurants` through the remote MCP endpoint using that token.
 - Confirmed that authenticated restaurant search returned Hyderabad restaurants.
@@ -325,3 +355,8 @@ Twiggy Genie demonstrates a food-ordering workflow using Python, FastAPI, SQLite
 It focuses on user preferences, food safety, secure order confirmation, user-specific access control, and browser-based ordering.
 
 The project combines backend commerce functionality, MCP tool integration, a rule-driven ordering agent, evaluation scripts, and a deployed web application.
+## AI Usage Log
+
+AI assistance (ChatGPT) was used during development for debugging, code explanations, implementation guidance, documentation improvements, and test troubleshooting.
+
+I reviewed and tested the implemented features, and I can explain the project architecture, API endpoints, MCP tools, agent decision flow, and safety checks.
