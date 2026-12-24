@@ -104,7 +104,7 @@ Responsibilities:
 - Uses bearer-token authentication for user-specific operations.
 - Connects the MCP client to backend business operations.
 
-The MCP server exposes 10 tools for restaurant search, menu retrieval, filtering, cart management, and order operations.
+The MCP server exposes 11 tools for restaurant search, menu retrieval, filtering, cart management, and order operations.
 
 ### 3.4 FastAPI Backend
 
@@ -168,12 +168,13 @@ The MCP server provides the following tools:
 2. `get_menu`
 3. `filter_dishes`
 4. `add_to_cart`
-5. `view_cart`
-6. `preview_order`
-7. `approve_high_value_order`
-8. `place_order`
-9. `track_order`
-10. `cancel_order`
+5. `remove_from_cart`
+6. `view_cart`
+7. `preview_order`
+8. `approve_high_value_order`
+9. `place_order`
+10. `track_order`
+11. `cancel_order`
 
 These tools allow the Genie agent to interact with food-ordering operations through MCP.
 
@@ -250,7 +251,7 @@ The project includes two evaluation scripts.
 
 File: `agent/evaluate.py`
 
-- Evaluates 25 sample test cases.
+- Evaluates 40 intent cases.
 - Checks dietary and filtering rules.
 - Reports database-level policy checks.
 - Reports unsafe dishes filtered.
@@ -258,9 +259,9 @@ File: `agent/evaluate.py`
 
 Latest reported results:
 
-- 186/186 checks passed.
-- 4,182 unsafe dishes filtered.
-- Average latency: 0.0035 seconds.
+- 297/297 checks passed.
+- 6,566 unsafe dishes filtered.
+- Average latency: 0.0036 seconds.
 
 ### MCP Evaluation
 
@@ -273,10 +274,10 @@ File: `agent/test_agent.py`
 
 Latest reported results:
 
-- 25/25 test cases passed.
+- 40/40 test cases passed.
 - 0 reported policy violations.
-- 25 MCP tool calls.
-- Average latency: 0.0337 seconds.
+- 40 MCP tool calls.
+- Average latency: 0.0343 seconds.
 
 **Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate expected conditions and request text rather than executing complete end-to-end agent conversations. These results do not establish 100% end-to-end agent accuracy.
 
