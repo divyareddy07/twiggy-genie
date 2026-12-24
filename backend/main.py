@@ -205,11 +205,28 @@ def filter_dishes(
         if diet == "eggetarian" and dish["veg_type"] == "nonveg":
             continue
 
-        dish_allergens = json.loads(dish["allergens"])
+        requested_allergens = {
+            item.strip().lower()
+            for item in allergen.split(",")
+            if item.strip()
+}
 
-        if allergen.lower() in [
-            item.lower() for item in dish_allergens
-        ]:
+        try:
+            dish_allergens = json.loads(dish["allergens"] or "[]")
+        except (json.JSONDecodeError, TypeError):
+            continue
+
+        if requested_allergens:
+            if not isinstance(dish_allergens, list) or not dish_allergens:
+             continue
+
+        dish_allergens = {
+            item.strip().lower()
+            for item in dish_allergens
+            if isinstance(item, str)
+        }
+
+        if requested_allergens.intersection(dish_allergens):
             continue
 
         filtered_dishes.append(dish)
