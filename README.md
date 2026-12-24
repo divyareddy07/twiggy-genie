@@ -187,15 +187,15 @@ The project includes two evaluation scripts:
 - `agent/evaluate.py`
 - `agent/test_agent.py`
 
-### Database-Level Evaluation
+**Database-Level Evaluation**
 
 Results from `agent/evaluate.py`:
 
-- 25 test cases evaluated.
-- 186/186 database-level checks passed.
+- 40 test cases evaluated.
+- 297/297 database-level checks passed.
 - Check pass rate: 100%.
-- 4,182 unsafe dishes filtered.
-- Average latency: 0.0033 seconds.
+- 6,566 unsafe dishes filtered.
+- Average latency: 0.0035 seconds.
 - Average tool calls: 0 (direct database evaluation).
 
 **MCP Evaluation**
