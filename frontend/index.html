@@ -208,6 +208,32 @@ button:disabled {
 
 <section class="panel hidden" id="restaurantPanel">
     <h2>Restaurants</h2>
+
+    <div class="restaurant-filters">
+        <input
+            type="text"
+            id="filterCuisine"
+            placeholder="Cuisine (e.g. North Indian)"
+        >
+
+        <select id="filterRating">
+            <option value="">Any rating</option>
+            <option value="3">3+ stars</option>
+            <option value="4">4+ stars</option>
+            <option value="4.5">4.5+ stars</option>
+        </select>
+
+        <select id="filterPrice">
+            <option value="">Any price range</option>
+            <option value="1">Budget</option>
+            <option value="2">Medium</option>
+            <option value="3">Premium</option>
+        </select>
+
+        <button onclick="loadRestaurants()">Apply filters</button>
+        <button onclick="resetRestaurantFilters()">Reset filters</button>
+    </div>
+
     <button onclick="loadRestaurants()">Refresh restaurants</button>
     <div id="restaurants"></div>
 </section>
@@ -376,9 +402,19 @@ async function register() {
 
 async function loadRestaurants() {
     try {
-        const data = await api(
-            `/restaurants?city=${encodeURIComponent(currentProfile.city)}`
-        );
+        const params = new URLSearchParams();
+
+params.set("city", currentProfile.city);
+
+const cuisine = $("filterCuisine").value.trim();
+const minRating = $("filterRating").value;
+const priceBand = $("filterPrice").value;
+
+if (cuisine) params.set("cuisine", cuisine);
+if (minRating) params.set("min_rating", minRating);
+if (priceBand) params.set("price_band", priceBand);
+
+const data = await api(`/restaurants?${params.toString()}`);
 
         const list = Array.isArray(data)
             ? data
@@ -406,8 +442,7 @@ async function loadRestaurants() {
 
             const button = document.createElement("button");
             button.textContent = "View menu";
-            button.disabled = r.is_open === false;
-
+            button.disabled = Number(r.is_open) === 0;
             button.addEventListener("click", async () => {
                 document.querySelectorAll("#restaurants .item")
                     .forEach(item => {
@@ -429,7 +464,7 @@ async function loadRestaurants() {
                     card.classList.remove("selected-restaurant");
                 }
 
-                button.disabled = r.is_open === false;
+                button.disabled = Number(r.is_open) === 0;
             });
 
             card.append(name, details, button);
@@ -439,6 +474,13 @@ async function loadRestaurants() {
     } catch (error) {
         showMessage(error.message);
     }
+}
+function resetRestaurantFilters() {
+    $("filterCuisine").value = "";
+    $("filterRating").value = "";
+    $("filterPrice").value = "";
+
+    loadRestaurants();
 }
 
 async function loadMenu(restaurantId) {
@@ -451,28 +493,95 @@ async function loadMenu(restaurantId) {
             ? data
             : (data.menu || data.dishes || []);
 
-        const diet = currentProfile?.diet;
+        const profile = currentProfile || {};
+        const diet = String(profile.diet || "").toLowerCase();
 
-        if (diet === "veg") {
-            dishes = dishes.filter(d => d.veg_type === "veg");
-        } else if (diet === "jain") {
-            dishes = dishes.filter(d =>
-                d.veg_type === "veg" && Number(d.jain_friendly) === 1
-            );
-        } else if (diet === "eggetarian") {
-            dishes = dishes.filter(d =>
-                ["veg", "egg"].includes(
-                    String(d.veg_type).toLowerCase()
-                )
-            );
-        }
+        const normalizeAllergen = item => {
+    const value = String(item).trim().toLowerCase();
+
+    const aliases = {
+        "peanuts": "peanut"
+    };
+
+    return aliases[value] || value;
+};
+
+const allergens = new Set(
+    (Array.isArray(profile.allergens) ? profile.allergens : [])
+        .map(normalizeAllergen)
+        .filter(Boolean)
+);
+
+        const budget = Number(profile.budget);
+
+        dishes = dishes.filter(d => {
+            const vegType = String(d.veg_type || "").toLowerCase();
+
+            // Diet filtering
+            if (diet === "veg" && vegType !== "veg") {
+                return false;
+            }
+
+            if (
+                diet === "jain" &&
+                (vegType !== "veg" || Number(d.jain_friendly) !== 1)
+            ) {
+                return false;
+            }
+
+            if (
+                diet === "eggetarian" &&
+                !["veg", "egg"].includes(vegType)
+            ) {
+                return false;
+            }
+
+            // Budget filtering
+            if (
+                Number.isFinite(budget) &&
+                budget > 0 &&
+                Number(d.price) > budget
+            ) {
+                return false;
+            }
+
+            // Allergy filtering: fail closed for missing/invalid labels
+            let dishAllergens;
+
+            try {
+                dishAllergens = typeof d.allergens === "string"
+                    ? JSON.parse(d.allergens || "[]")
+                    : d.allergens;
+            } catch {
+                return false;
+            }
+
+            if (!Array.isArray(dishAllergens)) {
+                return false;
+            }
+
+            const normalizedAllergens = dishAllergens
+    .filter(item => typeof item === "string")
+    .map(normalizeAllergen);
+
+            if (allergens.size > 0 && normalizedAllergens.length === 0) {
+                return false;
+            }
+
+            if (normalizedAllergens.some(item => allergens.has(item))) {
+                return false;
+            }
+
+            return true;
+        });
 
         $("dishes").replaceChildren();
         $("menuTitle").textContent = `Menu - ${restaurantId}`;
 
         if (dishes.length === 0) {
             const message = document.createElement("p");
-            message.textContent = "No dishes match your selected diet.";
+            message.textContent =
+                "No dishes match your diet, allergies and budget.";
             $("dishes").append(message);
         }
 
@@ -538,29 +647,65 @@ async function loadCart() {
     try {
         const data = await api("/cart", {}, true);
         const items = data.items || [];
+        const cartItems = $("cartItems");
 
-        $("cartItems").replaceChildren();
+        cartItems.replaceChildren();
 
         if (!items.length) {
-            $("cartItems").textContent = "Your cart is empty.";
+            cartItems.textContent = "Your cart is empty.";
         }
 
         items.forEach(item => {
             const row = document.createElement("div");
             row.className = "item";
-            row.textContent =
-                `${item.name} × ${item.quantity} — ₹${item.subtotal}`;
 
-            $("cartItems").append(row);
+            const details = document.createElement("span");
+            details.textContent =
+                `${item.name} × ${item.quantity} — ₹${item.subtotal} `;
+
+            const minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.onclick = () => changeCartQuantity(item.dish_id, -1);
+
+            const plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.onclick = () => changeCartQuantity(item.dish_id, 1);
+
+            row.append(details, minus, plus);
+            cartItems.append(row);
         });
 
         $("cartTotal").textContent = `Total: ₹${data.total ?? 0}`;
-
     } catch (error) {
         showMessage(error.message);
     }
 }
 
+async function changeCartQuantity(dishId, change) {
+    try {
+        const id = encodeURIComponent(dishId);
+
+        if (change === 1) {
+            await api(`/cart/add?dish_id=${id}&quantity=1`,
+                {method: "POST"}, true);
+        } else {
+            await api(`/cart/${id}?quantity=1`,
+                {method: "DELETE"}, true);
+        }
+
+        confirmationId = null;
+        highValueApproved = false;
+        $("previewDetails").textContent = "";
+        $("placeButton").disabled = true;
+        $("approveButton").classList.add("hidden");
+
+        await loadCart();
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
 async function previewOrder() {
     try {
         const data = await api("/cart/preview", {}, true);

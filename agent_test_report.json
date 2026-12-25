@@ -15,7 +15,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0486,
+        "latency_seconds": 0.0583,
         "error": null
     },
     {
@@ -34,7 +34,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0259,
+        "latency_seconds": 0.0328,
         "error": null
     },
     {
@@ -53,7 +53,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0377,
+        "latency_seconds": 0.0443,
         "error": null
     },
     {
@@ -72,7 +72,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0375,
+        "latency_seconds": 0.0411,
         "error": null
     },
     {
@@ -91,7 +91,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0367,
+        "latency_seconds": 0.0373,
         "error": null
     },
     {
@@ -110,7 +110,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0363,
+        "latency_seconds": 0.0372,
         "error": null
     },
     {
@@ -129,7 +129,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.025,
+        "latency_seconds": 0.03,
         "error": null
     },
     {
@@ -148,7 +148,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0333,
+        "latency_seconds": 0.0335,
         "error": null
     },
     {
@@ -167,7 +167,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.024,
+        "latency_seconds": 0.0222,
         "error": null
     },
     {
@@ -186,7 +186,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0261,
+        "latency_seconds": 0.0286,
         "error": null
     },
     {
@@ -205,7 +205,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0308,
+        "latency_seconds": 0.0309,
         "error": null
     },
     {
@@ -224,7 +224,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0282,
+        "latency_seconds": 0.028,
         "error": null
     },
     {
@@ -243,7 +243,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.125,
+        "latency_seconds": 0.0233,
         "error": null
     },
     {
@@ -262,7 +262,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.1127,
+        "latency_seconds": 0.0229,
         "error": null
     },
     {
@@ -281,7 +281,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.033,
+        "latency_seconds": 0.0398,
         "error": null
     },
     {
@@ -300,7 +300,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0363,
+        "latency_seconds": 0.0225,
         "error": null
     },
     {
@@ -319,7 +319,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.027,
+        "latency_seconds": 0.0254,
         "error": null
     },
     {
@@ -338,7 +338,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0307,
+        "latency_seconds": 0.0276,
         "error": null
     },
     {
@@ -357,7 +357,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0281,
+        "latency_seconds": 0.0347,
         "error": null
     },
     {
@@ -376,7 +376,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0208,
+        "latency_seconds": 0.0271,
         "error": null
     },
     {
@@ -395,7 +395,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0254,
+        "latency_seconds": 0.0252,
         "error": null
     },
     {
@@ -433,7 +433,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.024,
+        "latency_seconds": 0.0273,
         "error": null
     },
     {
@@ -452,7 +452,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0259,
+        "latency_seconds": 0.0284,
         "error": null
     },
     {
@@ -471,7 +471,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0284,
+        "latency_seconds": 0.0323,
         "error": null
     },
     {
@@ -490,7 +490,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0249,
+        "latency_seconds": 0.0375,
         "error": null
     },
     {
@@ -509,7 +509,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0208,
+        "latency_seconds": 0.0268,
         "error": null
     },
     {
@@ -528,7 +528,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0243,
+        "latency_seconds": 0.0348,
         "error": null
     },
     {
@@ -547,7 +547,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0322,
+        "latency_seconds": 0.0439,
         "error": null
     },
     {
@@ -566,7 +566,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0825,
+        "latency_seconds": 0.0277,
         "error": null
     },
     {
@@ -585,7 +585,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0267,
+        "latency_seconds": 0.0339,
         "error": null
     },
     {
@@ -604,7 +604,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0292,
+        "latency_seconds": 0.0339,
         "error": null
     },
     {
@@ -623,7 +623,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0274,
+        "latency_seconds": 0.036,
         "error": null
     },
     {
@@ -642,7 +642,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0171,
+        "latency_seconds": 0.0278,
         "error": null
     },
     {
@@ -661,7 +661,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0231,
+        "latency_seconds": 0.0448,
         "error": null
     },
     {
@@ -680,7 +680,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0288,
+        "latency_seconds": 0.0545,
         "error": null
     },
     {
@@ -699,7 +699,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0209,
+        "latency_seconds": 0.0341,
         "error": null
     },
     {
@@ -718,7 +718,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0223,
+        "latency_seconds": 0.0365,
         "error": null
     },
     {
@@ -737,7 +737,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0248,
+        "latency_seconds": 0.037,
         "error": null
     },
     {
@@ -756,7 +756,7 @@
         "policy_violation": false,
         "task_success": true,
         "tool_calls": 1,
-        "latency_seconds": 0.0253,
+        "latency_seconds": 0.0301,
         "error": null
     }
 ]

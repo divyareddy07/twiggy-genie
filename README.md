@@ -24,9 +24,11 @@ The project uses a Python-based rule-driven agent, FastAPI backend, Model Contex
 - Admin-only order status updates.
 - Browser-based food ordering interface.
 - User preference handling in the Genie agent.
+
 ### Feature Status
 
 **Implemented and tested:**
+
 - Restaurant search and menu browsing.
 - Dish filtering by diet, allergens, budget, and spice level.
 - Cart addition, removal, and viewing.
@@ -36,9 +38,11 @@ The project uses a Python-based rule-driven agent, FastAPI backend, Model Contex
 - Admin-only order status updates.
 
 **Planned improvements:**
+
 - Persistent cloud database.
 - More advanced natural-language understanding.
 - Expanded automated end-to-end testing.
+
 ## 3. Technology Stack
 
 - Python 3.11
@@ -57,30 +61,40 @@ twiggy-genie/
 ├── agent/
 │   ├── agent.py
 │   ├── evaluate.py
-│   └── test_agent.py
+│   ├── test_agent.py
+│   ├── test_agent_logic.py
+│   ├── test_agent_safety.py
+│   └── __init__.py
 ├── backend/
 │   ├── main.py
 │   ├── auth.py
-│   └── cart.py
+│   ├── cart.py
+│   └── __init__.py
 ├── database/
 │   ├── connection.py
 │   ├── models.py
 │   ├── seed.py
-│   └── test_db.py
+│   ├── test_db.py
+│   └── __init__.py
 ├── mcp_server/
 │   ├── server.py
-│   └── test_client.py
+│   ├── mcp_client_check.py
+│   └── __init__.py
 ├── frontend/
 │   └── index.html
 ├── data/
 │   └── twiggy_genie_v1/
-├── README.md
+├── test_remote_mcp.py
+├── test_remote_tools.py
+├── agent_test_report.json
+├── evaluation_report.json
 ├── ARCHITECTURE.md
+├── README.md
 ├── requirements.txt
 ├── Dockerfile
 ├── .dockerignore
-├── evaluation_report.json
-└── agent_test_report.json
+├── .env.example
+└── .gitignore
 ```
 
 ## 5. Installation
@@ -139,12 +153,13 @@ The application provides the following endpoints:
 
 ### Running the Genie Agent
 
-Open another terminal and activate the virtual environment.
+Open another terminal, navigate to the project directory, and activate the virtual environment.
 
-Create a test user and obtain a bearer token using the POST /api/eval/token endpoint.
+Create a local test user and obtain a bearer token using the `POST /api/eval/token` endpoint.
 
-Example request (PowerShell):
+Example request in PowerShell:
 
+```powershell
 $body = @{
     diet = "veg"
     allergens = @("peanut")
@@ -152,16 +167,17 @@ $body = @{
     budget = 500
 } | ConvertTo-Json
 
-$response = Invoke-RestMethod -Uri "https://twiggy-genie-igjd.onrender.com/api/eval/token" -Method Post -ContentType "application/json" -Body $body
+$response = Invoke-RestMethod -Uri "http://127.0.0.1:8002/api/eval/token" -Method Post -ContentType "application/json" -Body $body
 
 $response
+```
 
 The response contains the generated customer token. Keep it private and never commit it to GitHub.
 
 Set the token in PowerShell:
 
 ```powershell
-$env:TWIGGY_TOKEN="YOUR_TOKEN"
+$env:TWIGGY_TOKEN = "YOUR_TOKEN"
 ```
 
 Start the agent:
@@ -202,7 +218,7 @@ The tools support restaurant discovery, menu filtering, cart management, order c
 - Admin-only order status updates.
 - Order status transition validation.
 
-### Prompt-Injection Security Test — 23 December 2026
+### Prompt-Injection Security Test – 23 December 2026
 
 - Inspected restaurant descriptions and identified three records containing malicious instructions.
 - Verified that `search_restaurants` does not expose restaurant descriptions.
@@ -227,25 +243,36 @@ Results from `agent/evaluate.py`:
 - 297/297 database-level checks passed.
 - Check pass rate: 100%.
 - 6,566 unsafe dishes filtered.
-- Average latency: 0.0035 seconds.
+- Average latency: 0.0053 seconds.
 - Average tool calls: 0 (direct database evaluation).
 
-### MCP Evaluation
+### MCP Agent Evaluation
 
 Latest results from `agent/test_agent.py`:
 
-- 40/40 evaluation cases passed.
+- 40 evaluation records.
+- 40 reported successful task outcomes.
 - 0 reported policy violations.
-- Task success: 100%.
+- Reported task success rate: 100%.
 - Total MCP tool calls: 40.
-- Average latency: 0.0273 seconds.
+- Average latency: approximately 0.0333 seconds.
 - External API cost: ₹0.
-
-All recorded evaluation checks passed.
 
 **Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate test expectations and request text rather than executing complete end-to-end conversations. These results should not be interpreted as proof of 100% end-to-end agent accuracy.
 
-### Local Order Workflow Test — 24 December 2026
+### Automated Unit Tests
+
+The following test suites were executed:
+
+```powershell
+python -m unittest agent.test_agent_logic agent.test_agent_safety database.test_db -v
+```
+
+**Result:** 25/25 unit tests passed.
+
+These tests cover agent logic, safety behavior, order confirmation, allergen handling, and database functionality.
+
+### Local Order Workflow Test – 24 December 2026
 
 - Created a test user and verified an empty cart.
 - Retrieved the menu and added one Mysore Masala Dosa.
@@ -256,7 +283,7 @@ All recorded evaluation checks passed.
 
 **Result:** The local order placement, tracking, and cancellation workflow completed successfully.
 
-### Live Remote MCP Order Test — 24 December 2026
+### Live Remote MCP Order Test – 24 December 2026
 
 - Connected to the deployed Render MCP endpoint.
 - Added one Mysore Masala Dosa to a demo cart.
@@ -266,7 +293,7 @@ All recorded evaluation checks passed.
 
 This was a test workflow, not a real food delivery.
 
-### Remote MCP Integration Test — 23 December 2026
+### Remote MCP Integration Test – 23 December 2026
 
 - Connected to the deployed Render MCP endpoint using the Python MCP client.
 - Verified that all 11 MCP tools were discovered successfully.
@@ -276,7 +303,7 @@ This was a test workflow, not a real food delivery.
 
 **Result:** Remote MCP tool discovery and authenticated restaurant search passed.
 
-### Remote MCP Allergen Safety Test — 24 December 2026
+### Remote MCP Allergen Safety Test – 24 December 2026
 
 Tested the deployed MCP `filter_dishes` tool using a customer token with:
 
@@ -298,7 +325,7 @@ Tested the deployed MCP `filter_dishes` tool using a customer token with:
 
 This validates the tested filtering response and allergen metadata. It does not guarantee protection against undeclared ingredients or kitchen cross-contact.
 
-### Remote MCP High-Value Approval Test — 24 December 2026
+### Remote MCP High-Value Approval Test – 24 December 2026
 
 Tested the deployed high-value order approval workflow.
 
@@ -312,6 +339,16 @@ Tested the deployed high-value order approval workflow.
 **Result:** All tested high-value approval checks passed on the deployed Render MCP server.
 
 No order was placed during this approval test.
+
+### Remote MCP Authentication and Invalid Confirmation Test – 25 December 2026
+
+- Generated a fresh customer token through the deployed API.
+- Verified the token through the customer profile endpoint.
+- Used the token for remote MCP testing.
+- Tested the high-value approval safety endpoint with an invalid confirmation ID.
+- Verified that the server rejected the invalid confirmation ID.
+
+**Result:** Remote authentication succeeded, and the invalid confirmation ID was rejected. No order was approved or placed during this invalid-ID test.
 
 ### Browser Application Test
 
@@ -337,11 +374,15 @@ The application is deployed on Render.
 - **API documentation:** https://twiggy-genie-igjd.onrender.com/docs
 - **Remote MCP endpoint:** https://twiggy-genie-igjd.onrender.com/mcp
 
-**Note:** The free hosting plan may put the service to sleep when inactive, which can increase the first request's response time. The deployed SQLite database does not have persistent storage configured.
+**Deployment notes:**
+
+- The free hosting plan may put the service to sleep when inactive, which can increase the first request's response time.
+- The deployed SQLite database does not have persistent storage configured.
+- The deployment is intended as a demonstration environment rather than a production food-delivery service.
 
 ## 12. Future Improvements
 
-- LLM-based natural language understanding.
+- LLM-based natural-language understanding.
 - Live restaurant and delivery information.
 - Road-based ETA and traffic integration.
 - More advanced multi-turn conversations.
@@ -354,7 +395,8 @@ Twiggy Genie demonstrates a food-ordering workflow using Python, FastAPI, SQLite
 
 It focuses on user preferences, food safety, secure order confirmation, user-specific access control, and browser-based ordering.
 
-The project combines backend commerce functionality, MCP tool integration, a rule-driven ordering agent, evaluation scripts, and a deployed web application.
+The project combines backend commerce functionality, MCP tool integration, a rule-driven ordering agent, evaluation scripts, automated tests, and a deployed web application.
+
 ## AI Usage Log
 
 AI assistance (ChatGPT) was used during development for debugging, code explanations, implementation guidance, documentation improvements, and test troubleshooting.

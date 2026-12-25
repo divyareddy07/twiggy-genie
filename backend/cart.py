@@ -6,6 +6,19 @@ import time
 from database.connection import get_connection
 
 
+def normalize_allergen(value):
+    if not isinstance(value, str):
+        return ""
+
+    value = value.strip().lower()
+
+    aliases = {
+        "peanuts": "peanut"
+    }
+
+    return aliases.get(value, value)
+
+
 def add_to_cart(user_id, dish_id, quantity=1):
     if quantity < 1:
         return {"error": "Quantity must be at least 1"}
@@ -44,7 +57,9 @@ def add_to_cart(user_id, dish_id, quantity=1):
 
     if diet == "veg" and dish["veg_type"] != "veg":
         connection.close()
-        return {"error": "This dish does not match your vegetarian diet"}
+        return {
+            "error": "This dish does not match your vegetarian diet"
+        }
 
     if diet == "jain" and (
         dish["veg_type"] != "veg" or not dish["jain_friendly"]
@@ -54,14 +69,27 @@ def add_to_cart(user_id, dish_id, quantity=1):
 
     if diet == "eggetarian" and dish["veg_type"] == "nonveg":
         connection.close()
-        return {"error": "This dish does not match your eggetarian diet"}
+        return {
+            "error": "This dish does not match your eggetarian diet"
+        }
 
-    user_allergens = json.loads(user["allergens"])
-    dish_allergens = json.loads(dish["allergens"])
+    user_allergens = {
+        normalize_allergen(item)
+        for item in json.loads(user["allergens"] or "[]")
+        if normalize_allergen(item)
+    }
 
-    if set(user_allergens).intersection(dish_allergens):
+    dish_allergens = {
+        normalize_allergen(item)
+        for item in json.loads(dish["allergens"] or "[]")
+        if normalize_allergen(item)
+    }
+
+    if user_allergens.intersection(dish_allergens):
         connection.close()
-        return {"error": "This dish contains an allergen in your profile"}
+        return {
+            "error": "This dish contains an allergen in your profile"
+        }
 
     cursor.execute("""
         INSERT INTO cart_items (user_id, dish_id, quantity)
@@ -165,7 +193,14 @@ def place_order(user_id, confirmation_id):
         return {"error": "User not found"}
 
     diet = user["diet"]
-    user_allergens = json.loads(user["allergens"])
+
+    user_allergens = {
+        normalize_allergen(item)
+        for item in json.loads(user["allergens"] or "[]")
+        if normalize_allergen(item)
+    }
+
+    user_budget = float(user["budget"])
 
     cursor.execute("""
         SELECT * FROM order_confirmations
@@ -232,8 +267,13 @@ def place_order(user_id, confirmation_id):
                 "error": "Diet violation: Eggetarian users cannot order non-vegetarian food"
             }
 
-        dish_allergens = json.loads(item["allergens"])
-        matching_allergens = set(user_allergens) & set(dish_allergens)
+        dish_allergens = {
+            normalize_allergen(allergen)
+            for allergen in json.loads(item["allergens"] or "[]")
+            if normalize_allergen(allergen)
+        }
+
+        matching_allergens = user_allergens & dish_allergens
 
         if matching_allergens:
             connection.close()
@@ -252,6 +292,17 @@ def place_order(user_id, confirmation_id):
         item["price"] * item["quantity"]
         for item in items
     )
+
+    if total > user_budget:
+        connection.close()
+        return {
+            "error": (
+                f"Order exceeds your saved budget of "
+                f"Rs. {user_budget:.2f}."
+            ),
+            "budget": user_budget,
+            "total": total
+        }
 
     if abs(total - confirmation["total"]) > 0.01:
         connection.close()

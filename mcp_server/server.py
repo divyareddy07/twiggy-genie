@@ -27,26 +27,52 @@ mcp = FastMCP(
 )
 
 
+
 @mcp.tool()
-def search_restaurants(token: str) -> str:
-    """Search for restaurants in the authenticated user's city."""
+def search_restaurants(
+    token: str,
+    cuisine: str = "",
+    min_rating: float = 0,
+    price_band: int = 0
+) -> str:
+    """Search restaurants in the user's city with optional cuisine, rating and price filters."""
 
     user = get_user_by_token(token)
 
     if user is None:
         return "Error: Invalid or expired token."
 
+    if min_rating < 0 or min_rating > 5:
+        return "Error: Minimum rating must be between 0 and 5."
+
+    if price_band not in (0, 1, 2, 3):
+        return "Error: Price band must be 1, 2, or 3."
+
     connection = get_connection()
     cursor = connection.cursor()
 
-    cursor.execute(
-        """
-        SELECT id, name, city, cuisine, rating, is_open
+    query = """
+        SELECT id, name, city, cuisine, rating, is_open, price_band
         FROM restaurants
-        WHERE city = ?
-        """,
-        (user["city"],)
-    )
+        WHERE LOWER(city) = LOWER(?)
+    """
+    params = [user["city"]]
+
+    if cuisine.strip():
+        query += " AND LOWER(cuisine) = LOWER(?)"
+        params.append(cuisine.strip())
+
+    if min_rating > 0:
+        query += " AND rating >= ?"
+        params.append(min_rating)
+
+    if price_band > 0:
+        query += " AND price_band = ?"
+        params.append(price_band)
+
+    query += " ORDER BY rating DESC"
+
+    cursor.execute(query, params)
 
     restaurants = [dict(row) for row in cursor.fetchall()]
     connection.close()

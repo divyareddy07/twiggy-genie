@@ -120,19 +120,39 @@ def health_check():
     return {"status": "healthy"}
 
 
+
 @app.get("/restaurants")
-def search_restaurants(city: str = Query(...)):
+def search_restaurants(
+    city: str = Query(...),
+    cuisine: str | None = Query(default=None),
+    min_rating: float | None = Query(default=None, ge=0, le=5),
+    price_band: int | None = Query(default=None, ge=1, le=3)
+):
     connection = get_connection()
     cursor = connection.cursor()
 
-    cursor.execute(
-        """
+    query = """
         SELECT id, name, city, cuisine, rating, is_open, price_band
         FROM restaurants
         WHERE LOWER(city) = LOWER(?)
-        """,
-        (city,)
-    )
+    """
+    params = [city]
+
+    if cuisine:
+        query += " AND LOWER(cuisine) = LOWER(?)"
+        params.append(cuisine.strip())
+
+    if min_rating is not None:
+        query += " AND rating >= ?"
+        params.append(min_rating)
+
+    if price_band is not None:
+        query += " AND price_band = ?"
+        params.append(price_band)
+
+    query += " ORDER BY rating DESC"
+
+    cursor.execute(query, params)
 
     restaurants = [dict(row) for row in cursor.fetchall()]
     connection.close()
