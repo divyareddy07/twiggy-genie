@@ -83,7 +83,7 @@ class UserProfile(BaseModel):
     diet: str
     allergens: list[str] = []
     city: str
-    address: str
+    address: str = ""
     budget: float = 500
 
 
