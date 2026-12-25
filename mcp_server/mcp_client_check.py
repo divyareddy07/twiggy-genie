@@ -1,15 +1,24 @@
 
 import asyncio
+import os
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 
 async def main():
-    async with streamablehttp_client(
+    server_url = os.getenv(
+        "MCP_SERVER_URL",
         "http://127.0.0.1:8001/mcp"
-    ) as (read_stream, write_stream, _):
+    )
 
+    print(f"\nConnecting to: {server_url}")
+
+    async with streamablehttp_client(server_url) as (
+        read_stream,
+        write_stream,
+        _
+    ):
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
 
@@ -21,4 +30,5 @@ async def main():
                 print("-", tool.name)
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
