@@ -1,124 +1,285 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Twiggy Genie - Food Ordering</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f7f7fb;color:#222}
-header{background:#6b35c8;color:white;padding:22px;text-align:center}
-header h1{margin:0;font-size:28px}
-header p{margin:8px 0 0}
-main{max-width:950px;margin:25px auto;padding:0 16px}
-.panel{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0000000c}
-h2{margin-top:0;color:#5426a5}
-input,select,button{padding:11px;border:1px solid #ccc;border-radius:7px;font-size:15px}
-input,select{width:100%;margin:6px 0 12px}
-button{background:#6b35c8;color:white;border:0;cursor:pointer;margin:4px}
-button:hover{background:#5125a2}
-button:disabled{opacity:.5;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.item{border:1px solid #eee;border-radius:9px;padding:13px;margin:8px 0}
-.small{color:#666;font-size:13px}
-#message{padding:12px;border-radius:8px;background:#eee;margin:12px 0;white-space:pre-wrap}
-.hidden{display:none}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f7f7fb;
+    color: #222;
+}
+
+header {
+    background: #6b35c8;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+header p {
+    margin: 8px 0 0;
+}
+
+main {
+    max-width: 950px;
+    margin: 25px auto;
+    padding: 0 16px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px #0000000c;
+}
+
+h2 {
+    margin-top: 0;
+    color: #5426a5;
+}
+
+input, select, button {
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+input, select {
+    width: 100%;
+    margin: 6px 0 12px;
+}
+
+button {
+    background: #6b35c8;
+    color: white;
+    border: 0;
+    cursor: pointer;
+    margin: 4px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 3px 6px #00000025;
+    transition: background 0.2s ease,
+                transform 0.15s ease,
+                box-shadow 0.15s ease;
+}
+
+button:hover {
+    background: #5125a2;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px #00000030;
+}
+
+button:active {
+    background: #3f1985;
+    transform: scale(0.96);
+    box-shadow: 0 1px 3px #00000030;
+}
+
+button:focus-visible {
+    outline: 3px solid #b99aff;
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.item {
+    border: 1px solid #eee;
+    border-radius: 9px;
+    padding: 13px;
+    margin: 8px 0;
+    transition: background 0.2s ease, border 0.2s ease;
+}
+
+.selected-restaurant {
+    border: 2px solid #6b35c8;
+    background: #f3edff;
+    box-shadow: 0 0 0 3px #6b35c825;
+    transform: scale(1.01);
+}
+
+.small {
+    color: #666;
+    font-size: 13px;
+}
+
+#message {
+    padding: 14px 16px;
+    border-radius: 9px;
+    background: #eee8ff;
+    color: #452080;
+    border-left: 5px solid #6b35c8;
+    margin: 12px 0;
+    white-space: pre-wrap;
+    font-weight: 600;
+    min-height: 44px;
+    transition: background 0.2s ease;
+}
+
+.hidden {
+    display: none;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>🍽️ Twiggy Genie</h1>
-<p>Your AI-powered food ordering assistant</p>
+    <h1>🍽️ Twiggy Genie</h1>
+    <p>Your AI-powered food ordering assistant</p>
 </header>
 
 <main>
+
 <section class="panel" id="profilePanel">
-<h2>Welcome! Set your food preferences</h2>
-<label>City</label>
-<select id="city">
-<option>Bengaluru</option><option>Hyderabad</option><option>Mumbai</option>
-<option>Delhi</option><option>Chennai</option><option>Pune</option>
-</select>
-<label>Diet</label>
-<select id="diet">
-<option value="veg">Vegetarian</option>
-<option value="jain">Jain</option>
-<option value="eggetarian">Eggetarian</option>
-<option value="nonveg">Non-vegetarian</option>
-</select>
-<label>Allergies (comma-separated, if any)</label>
-<input id="allergens" placeholder="e.g. peanuts, milk">
-<label>Maximum budget (₹)</label>
-<input id="budget" type="number" min="1" value="500">
-<button onclick="register()">Start ordering</button>
+    <h2>Welcome! Set your food preferences</h2>
+
+    <label>City</label>
+    <select id="city">
+        <option>Bengaluru</option>
+        <option>Hyderabad</option>
+        <option>Mumbai</option>
+        <option>Delhi</option>
+        <option>Chennai</option>
+        <option>Pune</option>
+    </select>
+
+    <label>Delivery Address</label>
+    <input
+        id="address"
+        type="text"
+        placeholder="Enter your full delivery address"
+        required
+    >
+
+    <label>Diet</label>
+    <select id="diet">
+        <option value="veg">Vegetarian</option>
+        <option value="jain">Jain</option>
+        <option value="eggetarian">Eggetarian</option>
+        <option value="nonveg">Non-vegetarian</option>
+    </select>
+
+    <label>Allergies (comma-separated, if any)</label>
+    <input id="allergens" placeholder="e.g. peanuts, milk">
+
+    <label>Maximum budget (₹)</label>
+    <input id="budget" type="number" min="1" value="500">
+
+    <button onclick="register()">Start ordering</button>
 </section>
 
-<div id="message" role="status">Please set your preferences to begin.</div>
+<div id="message" role="status">
+    Please set your preferences to begin.
+</div>
 
 <section class="panel hidden" id="restaurantPanel">
-<h2>Restaurants</h2>
-<button onclick="loadRestaurants()">Refresh restaurants</button>
-<div id="restaurants"></div>
+    <h2>Restaurants</h2>
+    <button onclick="loadRestaurants()">Refresh restaurants</button>
+    <div id="restaurants"></div>
 </section>
 
 <section class="panel hidden" id="menuPanel">
-<h2 id="menuTitle">Menu</h2>
-<div id="dishes"></div>
+    <h2 id="menuTitle">Menu</h2>
+    <div id="dishes"></div>
 </section>
 
 <section class="panel hidden" id="cartPanel">
-<h2>Your cart</h2>
-<button onclick="loadCart()">Refresh cart</button>
-<div id="cartItems"></div>
-<h3 id="cartTotal"></h3>
-<div class="actions">
-<button onclick="previewOrder()">Preview order</button>
-</div>
+    <h2>Your cart</h2>
+    <button onclick="loadCart()">Refresh cart</button>
+    <div id="cartItems"></div>
+    <h3 id="cartTotal"></h3>
+
+    <div class="actions">
+        <button onclick="previewOrder()">Preview order</button>
+    </div>
 </section>
 
 <section class="panel hidden" id="previewPanel">
-<h2>Order confirmation</h2>
-<div id="previewDetails"></div>
-<div class="actions">
-<button id="approveButton" class="hidden" onclick="approveHighValue()">Approve high-value order</button>
-<button id="placeButton" onclick="placeOrder()" disabled>Place order</button>
-</div>
-<p class="small">Your order is placed only after you explicitly confirm.</p>
+    <h2>Order confirmation</h2>
+    <div id="previewDetails"></div>
+
+    <div class="actions">
+        <button id="approveButton" class="hidden"
+            onclick="approveHighValue()">Approve high-value order</button>
+
+        <button id="placeButton" onclick="placeOrder()" disabled>
+            Place order
+        </button>
+    </div>
+
+    <p class="small">
+        Your order is placed only after you explicitly confirm.
+    </p>
 </section>
 
 <section class="panel hidden" id="trackingPanel">
-<h2>Track your order</h2>
-<input id="orderId" type="number" min="1" placeholder="Enter order ID">
-<div class="actions">
-<button onclick="trackOrder()">Track</button>
-<button onclick="cancelOrder()">Cancel eligible order</button>
-</div>
-<div id="trackingDetails"></div>
+    <h2>Track your order</h2>
+    <input id="orderId" type="number" min="1" placeholder="Enter order ID">
+
+    <div class="actions">
+        <button onclick="trackOrder()">Track</button>
+        <button onclick="cancelOrder()">Cancel eligible order</button>
+    </div>
+
+    <div id="trackingDetails"></div>
 </section>
-</main>
+
 <section class="panel hidden" id="chatPanel">
     <h2>Genie Chat</h2>
 
     <div id="chatMessages"
-         style="min-height: 120px; max-height: 350px; overflow-y: auto;">
+         style="min-height:120px;max-height:350px;overflow-y:auto;">
         <p>Genie: Hi! What would you like to order?</p>
     </div>
 
-    <div style="display: flex; gap: 8px; margin-top: 12px;">
-        <input
-            type="text"
-            id="chatInput"
-            placeholder="Ask Genie about food..."
-            style="flex: 1;"
-        >
+    <div style="display:flex;gap:8px;margin-top:12px;">
+        <input type="text" id="chatInput"
+               placeholder="Ask Genie about food..."
+               style="flex:1;">
+
         <button type="button" id="sendChatButton">Send</button>
     </div>
 
     <h3>Tool Activity</h3>
     <div id="chatToolTrace"></div>
 </section>
+
+</main>
+
 <script>
 let token = null;
 let confirmationId = null;
@@ -128,338 +289,514 @@ let currentProfile = null;
 const $ = id => document.getElementById(id);
 
 function showMessage(message) {
-  $("message").textContent = message;
+    $("message").textContent = message;
 }
 
 function show(id) {
-  $(id).classList.remove("hidden");
+    $(id).classList.remove("hidden");
 }
 
 function hide(id) {
-  $(id).classList.add("hidden");
+    $(id).classList.add("hidden");
 }
 
 async function api(path, options = {}, authenticated = false) {
-  const headers = {...(options.headers || {})};
-  if (options.body) headers["Content-Type"] = "application/json";
-  if (authenticated) headers["Authorization"] = `Bearer ${token}`;
+    const headers = {...(options.headers || {})};
 
-  const response = await fetch(path, {...options, headers});
-  const data = await response.json().catch(() => ({}));
+    if (options.body) {
+        headers["Content-Type"] = "application/json";
+    }
 
-  if (!response.ok) {
-    throw new Error(data.detail || data.error || `Request failed (${response.status})`);
-  }
-  return data;
+    if (authenticated) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(path, {...options, headers});
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || data.error || `Request failed (${response.status})`
+        );
+    }
+
+    return data;
 }
 
 async function register() {
-  try {
-    const budget = Number($("budget").value);
-    if (!Number.isFinite(budget) || budget <= 0) {
-      throw new Error("Enter a valid budget.");
+    try {
+        const budget = Number($("budget").value);
+
+        if (!Number.isFinite(budget) || budget <= 0) {
+            throw new Error("Enter a valid budget.");
+        }
+
+        const address = $("address").value.trim();
+
+        if (!address) {
+            throw new Error("Please enter your delivery address.");
+        }
+
+        const allergens = $("allergens").value
+            .split(",")
+            .map(x => x.trim().toLowerCase())
+            .filter(Boolean);
+
+        currentProfile = {
+            city: $("city").value,
+            diet: $("diet").value,
+            allergens,
+            budget,
+            address
+        };
+
+        const data = await api("/api/eval/token", {
+            method: "POST",
+            body: JSON.stringify(currentProfile)
+        });
+
+        token = data.token;
+        sessionStorage.setItem("twiggy_token", token);
+
+        hide("profilePanel");
+        show("restaurantPanel");
+        show("cartPanel");
+        show("chatPanel");
+        show("trackingPanel");
+
+        showMessage("Welcome! Your profile is ready.");
+
+        await loadRestaurants();
+        await loadCart();
+
+    } catch (error) {
+        showMessage(error.message);
     }
-
-    const allergens = $("allergens").value
-      .split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
-
-    currentProfile = {
-      city: $("city").value,
-      diet: $("diet").value,
-      allergens,
-      budget
-    };
-
-    const data = await api("/api/eval/token", {
-      method: "POST",
-      body: JSON.stringify(currentProfile)
-    });
-
-    token = data.token;
-    sessionStorage.setItem("twiggy_token", token);
-    showMessage("Welcome! Your profile is ready.");
-    show("restaurantPanel");
-    show("cartPanel");
-    show("chatPanel");
-    show("trackingPanel");
-    await loadRestaurants();
-  } catch (error) {
-    showMessage(error.message);
-  }
 }
 
 async function loadRestaurants() {
-  try {
-    const data = await api(`/restaurants?city=${encodeURIComponent(currentProfile.city)}`);
-    const list = Array.isArray(data) ? data : (data.restaurants || []);
-    $("restaurants").replaceChildren();
+    try {
+        const data = await api(
+            `/restaurants?city=${encodeURIComponent(currentProfile.city)}`
+        );
 
-    if (!list.length) {
-      $("restaurants").textContent = "No restaurants found in this city.";
-      return;
+        const list = Array.isArray(data)
+            ? data
+            : (data.restaurants || []);
+
+        $("restaurants").replaceChildren();
+
+        if (!list.length) {
+            $("restaurants").textContent =
+                "No restaurants found in this city.";
+            return;
+        }
+
+        list.forEach(r => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            const name = document.createElement("strong");
+            name.textContent = r.name || r.id;
+
+            const details = document.createElement("p");
+            details.className = "small";
+            details.textContent =
+                `${r.cuisine || "Restaurant"} · Rating: ${r.rating ?? "N/A"} · ${r.is_open ? "Open" : "Closed"}`;
+
+            const button = document.createElement("button");
+            button.textContent = "View menu";
+            button.disabled = r.is_open === false;
+
+            button.addEventListener("click", async () => {
+                document.querySelectorAll("#restaurants .item")
+                    .forEach(item => {
+                        item.classList.remove("selected-restaurant");
+                    });
+
+                card.classList.add("selected-restaurant");
+
+                button.textContent = "Opening menu...";
+                button.disabled = true;
+
+                const success = await loadMenu(r.id);
+
+                if (success) {
+                    button.textContent = "Menu opened ✓";
+                    showMessage(`Showing menu for ${r.name || r.id}.`);
+                } else {
+                    button.textContent = "View menu";
+                    card.classList.remove("selected-restaurant");
+                }
+
+                button.disabled = r.is_open === false;
+            });
+
+            card.append(name, details, button);
+            $("restaurants").append(card);
+        });
+
+    } catch (error) {
+        showMessage(error.message);
     }
-
-    list.forEach(r => {
-      const card = document.createElement("div");
-      card.className = "item";
-
-      const name = document.createElement("strong");
-      name.textContent = r.name || r.id;
-
-      const details = document.createElement("p");
-      details.textContent = `${r.cuisine || "Restaurant"} · Rating: ${r.rating ?? "N/A"} · ${r.is_open ? "Open" : "Closed"}`;
-
-      const button = document.createElement("button");
-      button.textContent = "View menu";
-      button.disabled = r.is_open === false;
-      button.addEventListener("click", () => loadMenu(r.id));
-
-      card.append(name, details, button);
-      $("restaurants").append(card);
-    });
-  } catch (error) {
-    showMessage(error.message);
-  }
 }
-
 
 async function loadMenu(restaurantId) {
-  try {
-    const data = await api(`/menu/${encodeURIComponent(restaurantId)}`);
-    let dishes = Array.isArray(data) ? data : (data.menu || data.dishes || []);
+    try {
+        const data = await api(
+            `/menu/${encodeURIComponent(restaurantId)}`
+        );
 
-    const diet = currentProfile?.diet;
+        let dishes = Array.isArray(data)
+            ? data
+            : (data.menu || data.dishes || []);
 
-    if (diet === "veg") {
-      dishes = dishes.filter(d => d.veg_type === "veg");
-    } else if (diet === "jain") {
-      dishes = dishes.filter(d =>
-        d.veg_type === "veg" && Number(d.jain_friendly) === 1
-      );
-    } else if (diet === "eggetarian") {
-      dishes = dishes.filter(d =>
-        ["veg", "egg"].includes(String(d.veg_type).toLowerCase())
-      );
+        const diet = currentProfile?.diet;
+
+        if (diet === "veg") {
+            dishes = dishes.filter(d => d.veg_type === "veg");
+        } else if (diet === "jain") {
+            dishes = dishes.filter(d =>
+                d.veg_type === "veg" && Number(d.jain_friendly) === 1
+            );
+        } else if (diet === "eggetarian") {
+            dishes = dishes.filter(d =>
+                ["veg", "egg"].includes(
+                    String(d.veg_type).toLowerCase()
+                )
+            );
+        }
+
+        $("dishes").replaceChildren();
+        $("menuTitle").textContent = `Menu - ${restaurantId}`;
+
+        if (dishes.length === 0) {
+            const message = document.createElement("p");
+            message.textContent = "No dishes match your selected diet.";
+            $("dishes").append(message);
+        }
+
+        dishes.forEach(d => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            const name = document.createElement("strong");
+            name.textContent = d.name || d.dish_id;
+
+            const details = document.createElement("p");
+            details.textContent =
+                `₹${d.price} · ${d.prep_minutes ?? "?"} min preparation`;
+
+            const button = document.createElement("button");
+            button.textContent = "Add to cart";
+
+            button.addEventListener("click", () =>
+                addToCart(d.id || d.dish_id, button)
+            );
+
+            card.append(name, details, button);
+            $("dishes").append(card);
+        });
+
+        show("menuPanel");
+        return true;
+
+    } catch (error) {
+        showMessage(error.message);
+        return false;
     }
-
-    $("dishes").replaceChildren();
-    $("menuTitle").textContent = `Menu - ${restaurantId}`;
-
-    if (dishes.length === 0) {
-      const message = document.createElement("p");
-      message.textContent = "No dishes match your selected diet.";
-      $("dishes").append(message);
-    }
-
-    dishes.forEach(d => {
-      const card = document.createElement("div");
-      card.className = "item";
-
-      const name = document.createElement("strong");
-      name.textContent = d.name || d.dish_id;
-
-      const details = document.createElement("p");
-      details.textContent =
-        `₹${d.price} · ${d.prep_minutes ?? "?"} min preparation`;
-
-      const button = document.createElement("button");
-      button.textContent = "Add to cart";
-      button.addEventListener("click", () =>
-        addToCart(d.id || d.dish_id)
-      );
-
-      card.append(name, details, button);
-      $("dishes").append(card);
-    });
-
-    show("menuPanel");
-  } catch (error) {
-    showMessage(error.message);
-  }
 }
 
+async function addToCart(dishId, button) {
+    const originalText = button.textContent;
 
-async function addToCart(dishId) {
-  try {
-    await api(`/cart/add?dish_id=${encodeURIComponent(dishId)}&quantity=1`, {
-      method: "POST"
-    }, true);
-    showMessage("Dish added to your cart.");
-    await loadCart();
-  } catch (error) {
-    showMessage(error.message);
-  }
+    try {
+        button.disabled = true;
+        button.textContent = "Adding...";
+
+        await api(
+            `/cart/add?dish_id=${encodeURIComponent(dishId)}&quantity=1`,
+            {method: "POST"},
+            true
+        );
+
+        button.textContent = "Added ✓";
+        showMessage("Dish added to your cart.");
+
+        await loadCart();
+
+    } catch (error) {
+        button.textContent = originalText;
+        showMessage(error.message);
+
+    } finally {
+        button.disabled = false;
+    }
 }
 
 async function loadCart() {
-  try {
-    const data = await api("/cart", {}, true);
-    const items = data.items || [];
-    $("cartItems").replaceChildren();
+    try {
+        const data = await api("/cart", {}, true);
+        const items = data.items || [];
 
-    if (!items.length) {
-      $("cartItems").textContent = "Your cart is empty.";
+        $("cartItems").replaceChildren();
+
+        if (!items.length) {
+            $("cartItems").textContent = "Your cart is empty.";
+        }
+
+        items.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "item";
+            row.textContent =
+                `${item.name} × ${item.quantity} — ₹${item.subtotal}`;
+
+            $("cartItems").append(row);
+        });
+
+        $("cartTotal").textContent = `Total: ₹${data.total ?? 0}`;
+
+    } catch (error) {
+        showMessage(error.message);
     }
-
-    items.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "item";
-      row.textContent = `${item.name} × ${item.quantity} — ₹${item.subtotal}`;
-      $("cartItems").append(row);
-    });
-
-    $("cartTotal").textContent = `Total: ₹${data.total ?? 0}`;
-  } catch (error) {
-    showMessage(error.message);
-  }
 }
 
 async function previewOrder() {
-  try {
-    const data = await api("/cart/preview", {}, true);
-    confirmationId = data.confirmation_id;
-    highValueApproved = false;
+    try {
+        const data = await api("/cart/preview", {}, true);
 
-    $("previewDetails").textContent =
-      `Items: ${data.items?.length ?? 0}\nSubtotal: ₹${data.subtotal}\nDelivery fee: ₹${data.delivery_fee}\nTotal: ₹${data.total}`;
+        confirmationId = data.confirmation_id;
+        highValueApproved = false;
 
-    const highValue = data.high_value_order === true;
-    $("approveButton").classList.toggle("hidden", !highValue);
-    $("placeButton").disabled = highValue;
+        $("previewDetails").textContent =
+            `Items: ${data.items?.length ?? 0}\nSubtotal: ₹${data.subtotal}\nDelivery fee: ₹${data.delivery_fee}\nTotal: ₹${data.total}`;
 
-    if (!highValue) {
-      $("placeButton").disabled = false;
+        const highValue = data.high_value_order === true;
+
+        $("approveButton").classList.toggle("hidden", !highValue);
+        $("placeButton").disabled = highValue;
+
+        if (!highValue) {
+            $("placeButton").disabled = false;
+        }
+
+        show("previewPanel");
+
+        showMessage(highValue
+            ? "This order is above ₹2,000. Approve it before placing."
+            : "Review your order, then select Place order.");
+
+    } catch (error) {
+        showMessage(error.message);
     }
-
-    show("previewPanel");
-    showMessage(highValue
-      ? "This order is above ₹2,000. Approve it before placing."
-      : "Review your order, then select Place order.");
-  } catch (error) {
-    showMessage(error.message);
-  }
 }
 
 async function approveHighValue() {
-  try {
-    if (!confirmationId) throw new Error("Preview your order first.");
+    try {
+        if (!confirmationId) {
+            throw new Error("Preview your order first.");
+        }
 
-    await api(`/orders/approve-high-value?confirmation_id=${encodeURIComponent(confirmationId)}`, {
-      method: "POST"
-    }, true);
+        await api(
+            `/orders/approve-high-value?confirmation_id=${encodeURIComponent(confirmationId)}`,
+            {method: "POST"},
+            true
+        );
 
-    highValueApproved = true;
-    $("placeButton").disabled = false;
-    showMessage("High-value approval recorded. Review once more and select Place order.");
-  } catch (error) {
-    showMessage(error.message);
-  }
+        highValueApproved = true;
+        $("placeButton").disabled = false;
+
+        showMessage(
+            "High-value approval recorded. Review once more and select Place order."
+        );
+
+    } catch (error) {
+        showMessage(error.message);
+    }
 }
 
 async function placeOrder() {
-  try {
-    if (!confirmationId) throw new Error("Preview your order first.");
-    if ($("placeButton").disabled) throw new Error("Complete the required approval first.");
+    try {
+        if (!confirmationId) {
+            throw new Error("Preview your order first.");
+        }
 
-    const data = await api(`/orders/confirm?confirmation_id=${encodeURIComponent(confirmationId)}`, {
-      method: "POST"
-    }, true);
+        if ($("placeButton").disabled) {
+            throw new Error("Complete the required approval first.");
+        }
 
-    confirmationId = null;
-    highValueApproved = false;
-    $("placeButton").disabled = true;
-    showMessage(`Order placed successfully! Order ID: ${data.order_id}`);
-    $("orderId").value = data.order_id;
-    await loadCart();
-    show("trackingPanel");
-  } catch (error) {
-    showMessage(error.message);
-  }
+        const data = await api(
+            `/orders/confirm?confirmation_id=${encodeURIComponent(confirmationId)}`,
+            {method: "POST"},
+            true
+        );
+
+        confirmationId = null;
+        highValueApproved = false;
+
+        $("placeButton").disabled = true;
+
+        showMessage(
+            `Order placed successfully! Order ID: ${data.order_id}`
+        );
+
+        $("orderId").value = data.order_id;
+
+        await loadCart();
+        show("trackingPanel");
+
+    } catch (error) {
+        showMessage(error.message);
+    }
 }
 
 async function trackOrder() {
-  try {
-    const id = $("orderId").value.trim();
-    if (!id) throw new Error("Enter your order ID.");
+    try {
+        const id = $("orderId").value.trim();
 
-    const data = await api(`/orders/${encodeURIComponent(id)}`, {}, true);
-    $("trackingDetails").textContent = JSON.stringify(data, null, 2);
-  } catch (error) {
-    showMessage(error.message);
-  }
+        if (!id) {
+            throw new Error("Enter your order ID.");
+        }
+
+        const data = await api(
+            `/orders/${encodeURIComponent(id)}`,
+            {},
+            true
+        );
+
+        $("trackingDetails").textContent =
+            JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        showMessage(error.message);
+    }
 }
 
 async function cancelOrder() {
-  try {
-    const id = $("orderId").value.trim();
-    if (!id) throw new Error("Enter your order ID.");
+    try {
+        const id = $("orderId").value.trim();
 
-    const data = await api(`/orders/${encodeURIComponent(id)}/cancel`, {
-      method: "POST"
-    }, true);
+        if (!id) {
+            throw new Error("Enter your order ID.");
+        }
 
-    $("trackingDetails").textContent = JSON.stringify(data, null, 2);
-    showMessage("Cancellation request processed.");
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-async function sendChat() {
-  const input = $("chatInput");
-  const message = input.value.trim();
-  if (!message) return;
+        const data = await api(
+            `/orders/${encodeURIComponent(id)}/cancel`,
+            {method: "POST"},
+            true
+        );
 
-  const button = $("sendChatButton");
-  button.disabled = true;
+        $("trackingDetails").textContent =
+            JSON.stringify(data, null, 2);
 
-  function addMessage(sender, content) {
-    const line = document.createElement("p");
-    line.textContent = `${sender}: ${content}`;
-    line.style.whiteSpace = "pre-wrap";
-    $("chatMessages").appendChild(line);
-    $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
-  }
+        showMessage("Cancellation request processed.");
 
-  addMessage("You", message);
-  input.value = "";
-
-  try {
-    const data = await api("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message })
-    }, true);
-
-    addMessage("Genie", data.reply);
-
-    $("chatToolTrace").textContent = (data.tool_calls || [])
-      .map(call => `${call.tool}: ${call.status}`)
-      .join("\n") || "No tools called.";
-
-    if (data.cart) {
-      await loadCart();
+    } catch (error) {
+        showMessage(error.message);
     }
-  } catch (error) {
-    addMessage("Error", error.message);
-  } finally {
-    button.disabled = false;
-    input.focus();
-  }
+}
+
+async function sendChat() {
+    const input = $("chatInput");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    const button = $("sendChatButton");
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    function addMessage(sender, content) {
+        const line = document.createElement("p");
+        line.textContent = `${sender}: ${content}`;
+        line.style.whiteSpace = "pre-wrap";
+
+        $("chatMessages").appendChild(line);
+        $("chatMessages").scrollTop =
+            $("chatMessages").scrollHeight;
+    }
+
+    addMessage("You", message);
+    input.value = "";
+
+    try {
+        const data = await api("/api/chat", {
+            method: "POST",
+            body: JSON.stringify({message})
+        }, true);
+
+        addMessage("Genie", data.reply);
+
+        $("chatToolTrace").textContent =
+            (data.tool_calls || [])
+                .map(call => `${call.tool}: ${call.status}`)
+                .join("\n") || "No tools called.";
+
+        if (data.cart) {
+            await loadCart();
+        }
+
+    } catch (error) {
+        addMessage("Error", error.message);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Send";
+        input.focus();
+    }
 }
 
 $("sendChatButton").addEventListener("click", sendChat);
+
 $("chatInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    sendChat();
-  }
+    if (event.key === "Enter") {
+        event.preventDefault();
+        sendChat();
+    }
 });
-window.addEventListener("DOMContentLoaded", () => {
-  token = sessionStorage.getItem("twiggy_token");
-  if (token) {
-    showMessage("A previous session token exists. Set your profile again to start a new session.");
-  }
+
+window.addEventListener("DOMContentLoaded", async () => {
+    token = sessionStorage.getItem("twiggy_token");
+
+    if (!token) {
+        return;
+    }
+
+    try {
+        const profile = await api("/api/profile", {}, true);
+
+        currentProfile = {
+            id: profile.id,
+            diet: profile.diet,
+            allergens: profile.allergens,
+            city: profile.city,
+            address: profile.address,
+            budget: profile.budget
+        };
+
+        hide("profilePanel");
+        show("restaurantPanel");
+        show("cartPanel");
+        show("chatPanel");
+        show("trackingPanel");
+
+        showMessage(
+            "Welcome back! Your saved profile has been restored."
+        );
+
+        await loadRestaurants();
+        await loadCart();
+
+    } catch (error) {
+        sessionStorage.removeItem("twiggy_token");
+        token = null;
+
+        showMessage(
+            "Your session expired. Please set up your profile again."
+        );
+    }
 });
 </script>
+
 </body>
 </html>

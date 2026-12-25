@@ -1,3 +1,4 @@
+
 import secrets
 import json
 
@@ -5,7 +6,7 @@ from database.connection import get_connection
 from database.models import create_tables
 
 
-def create_user(diet, allergens, city, budget=500):
+def create_user(diet, allergens, city, budget=500, address=""):
     create_tables()
 
     # Generate a secure random token
@@ -16,10 +17,17 @@ def create_user(diet, allergens, city, budget=500):
 
     cursor.execute(
         """
-        INSERT INTO users (token, diet, allergens, city, budget)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO users (token, diet, allergens, city, budget, address)
+        VALUES (?, ?, ?, ?, ?, ?)
         """,
-        (token, diet, json.dumps(allergens), city, budget)
+        (
+            token,
+            diet,
+            json.dumps(allergens),
+            city,
+            budget,
+            address
+        )
     )
 
     connection.commit()
@@ -30,8 +38,11 @@ def create_user(diet, allergens, city, budget=500):
         "diet": diet,
         "allergens": allergens,
         "city": city,
-        "budget": budget
+        "budget": budget,
+        "address": address
     }
+
+
 def get_user_by_token(token):
     connection = get_connection()
     cursor = connection.cursor()
@@ -51,6 +62,8 @@ def get_user_by_token(token):
     user["allergens"] = json.loads(user["allergens"])
 
     return user
+
+
 def revoke_token(token):
     connection = get_connection()
     cursor = connection.cursor()

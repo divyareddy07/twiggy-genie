@@ -41,7 +41,6 @@ def create_tables():
     """)
 
     # 3. Users table
-        # 3. Users table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,6 +48,7 @@ def create_tables():
             diet TEXT NOT NULL,
             allergens TEXT,
             city TEXT NOT NULL,
+            address TEXT NOT NULL DEFAULT '',
             budget REAL DEFAULT 500,
             role TEXT NOT NULL DEFAULT 'customer'
         )
@@ -105,26 +105,33 @@ def create_tables():
         )
     """)
 
-    # Safely migrate existing databases
-    columns = [
+    # Safely migrate existing order confirmations table
+    confirmation_columns = [
         row[1]
         for row in cursor.execute(
             "PRAGMA table_info(order_confirmations)"
         ).fetchall()
     ]
 
-    if "high_value_approved" not in columns:
+    if "high_value_approved" not in confirmation_columns:
         cursor.execute("""
             ALTER TABLE order_confirmations
             ADD COLUMN high_value_approved INTEGER DEFAULT 0
         """)
-            # Add role column to existing users table
+
+    # Safely migrate existing users table
     user_columns = [
         row[1]
         for row in cursor.execute(
             "PRAGMA table_info(users)"
         ).fetchall()
     ]
+
+    if "address" not in user_columns:
+        cursor.execute("""
+            ALTER TABLE users
+            ADD COLUMN address TEXT NOT NULL DEFAULT ''
+        """)
 
     if "role" not in user_columns:
         cursor.execute("""

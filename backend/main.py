@@ -83,6 +83,7 @@ class UserProfile(BaseModel):
     diet: str
     allergens: list[str] = []
     city: str
+    address: str
     budget: float = 500
 
 
@@ -96,10 +97,19 @@ def generate_token(profile: UserProfile):
         diet=profile.diet,
         allergens=profile.allergens,
         city=profile.city,
-        budget=profile.budget
+        budget=profile.budget,
+        address=profile.address
     )
-
-
+@app.get("/api/profile")
+def get_profile(current_user: dict = Depends(get_current_user)):
+    return {
+        "id": current_user["id"],
+        "diet": current_user["diet"],
+        "allergens": current_user["allergens"],
+        "city": current_user["city"],
+        "address": current_user["address"],
+        "budget": current_user["budget"]
+    }
 @app.get("/")
 def home():
     return {"message": "Welcome to Twiggy Genie!"}
