@@ -371,19 +371,14 @@ No order was placed during this approval test.
 
 ### Browser Application Test
 
-The deployed browser application was tested for:
+Verified in the deployed browser application:
 
-- User registration.
-- Restaurant listing.
-- Menu browsing.
-- Adding dishes to the cart.
-- Order preview.
-- Order placement.
-- Order tracking.
-- Order cancellation.
-- Vegetarian menu filtering.
+- User registration and restaurant listing.
+- Menu browsing and vegetarian filtering.
+- Adding a dish to the cart.
+- Order preview, including the subtotal, delivery fee and total.
 
-The tested browser ordering workflow completed successfully.
+Browser order placement, tracking and cancellation were not tested. Order lifecycle tests were performed separately through the local and remote MCP workflows.
 
 ## 11. Deployment
 
