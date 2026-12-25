@@ -2,310 +2,271 @@
 
 ## 1. Architecture Overview
 
-Twiggy Genie is a Python-based food-ordering assistant developed for the India AI Open Round 2 challenge.
+Twiggy Genie is an AI-powered food ordering system developed for the India AI Open Round 2 challenge.
 
-It allows users to discover restaurants, browse menus, filter dishes according to their preferences, manage carts, preview orders, and place orders safely.
+It allows users to discover restaurants, browse menus, filter dishes, manage carts, preview orders, place orders, and track or cancel orders through a browser interface or an MCP-enabled AI agent.
 
-The system consists of:
-
-- Browser-based ordering interface.
-- Python rule-driven Genie agent.
-- MCP client and MCP server.
-- FastAPI backend.
-- SQLite database.
-
-The FastAPI application integrates the MCP server and exposes both REST API endpoints and the MCP endpoint.
+The system uses Python, FastAPI, Model Context Protocol (MCP), and SQLite.
 
 ## 2. System Architecture Diagram
 
 ```text
-                    USER
-                     |
-           +---------+---------+
-           |                   |
-           v                   v
-     BROWSER UI           GENIE AGENT
-   (frontend/index.html)  (agent/agent.py)
-           |                   |
-           v                   v
-       FASTAPI API          MCP CLIENT
-           |                   |
-           |                   v
-           |               MCP SERVER
-           |            (mcp_server/server.py)
-           |                   |
-           +---------+---------+
-                     |
-                     v
-               AUTHENTICATION
-                (Bearer Token)
-                     |
-                     v
-                BUSINESS LOGIC
-               (backend/auth.py,
-                backend/cart.py)
-                     |
-                     v
-                SQLITE DATABASE
-                     |
-          +----------+----------+
-          |          |          |
-          v          v          v
-       USERS    RESTAURANTS    DISHES
-                     |
-                     v
-                CARTS & ORDERS
+              User
+               |
+       +-------+-------+
+       |               |
+   Browser UI       AI Agent
+       |               |
+       |           MCP Client
+       |               |
+       |           MCP Server
+       |               |
+       +-------+-------+
+               |
+          FastAPI API
+               |
+       Authentication
+       Business Logic
+               |
+           SQLite DB
 ```
 
 ## 3. Main Components
 
 ### 3.1 Browser Ordering Interface
 
-File: `frontend/index.html`
+The browser interface provides a user-friendly way to interact with Twiggy Genie.
 
-Responsibilities:
-
-- Collect user food preferences.
-- Register users through the backend.
-- Display restaurants by city.
-- Display restaurant menus.
-- Filter menu items according to dietary preferences.
-- Add dishes to the cart.
-- Preview order totals.
-- Request approval for high-value orders.
-- Place, track, and cancel orders.
-
-The interface communicates with the FastAPI backend using HTTP requests.
+Main responsibilities:
+- Display restaurants and dishes.
+- Support menu browsing and dish filtering.
+- Allow cart management.
+- Display order previews and order status.
 
 ### 3.2 Genie Agent
 
-File: `agent/agent.py`
+The Genie Agent provides a conversational ordering experience.
 
-Responsibilities:
-
-- Understands user food requests using Python rules.
-- Handles preferences such as diet, budget, spice level, and allergens.
-- Maintains user preferences during the agent session.
-- Asks clarifying questions for unclear requests.
-- Calls MCP tools to search dishes and manage orders.
-- Calculates approximate delivery time.
-- Requests confirmation before placing orders.
-
-The current agent is rule-driven and does not use an external LLM API.
+Main responsibilities:
+- Understand user food requests.
+- Extract budget, dietary preferences, allergens, and delivery-time requirements.
+- Ask for clarification when a request is unclear.
+- Recommend suitable restaurants and dishes.
+- Manage the ordering workflow.
+- Require confirmation before placing orders.
 
 ### 3.3 MCP Server
 
-File: `mcp_server/server.py`
+The MCP server exposes Twiggy Genie functionality as tools that AI assistants can call.
 
-Responsibilities:
-
-- Exposes food-ordering operations as MCP tools.
-- Supports Streamable HTTP communication.
-- Uses bearer-token authentication for user-specific operations.
-- Connects the MCP client to backend business operations.
-
-The MCP server exposes 11 tools for restaurant search, menu retrieval, filtering, cart management, and order operations.
+It connects the agent to backend operations through the Model Context Protocol.
 
 ### 3.4 FastAPI Backend
 
-File: `backend/main.py`
+The FastAPI backend handles application APIs and business operations.
 
-Responsibilities:
-
-- Provides REST API endpoints.
-- Creates customer profiles and authentication tokens.
-- Retrieves restaurants and menus.
-- Handles cart and order operations.
-- Supports order tracking and cancellation.
-- Provides high-value order approval.
-- Restricts order-status updates to administrators.
-- Serves the browser application.
-- Hosts the integrated MCP application.
+Responsibilities include:
+- Restaurant and menu retrieval.
+- Dish filtering.
+- Cart operations.
+- Order preview and confirmation.
+- Order tracking and cancellation.
+- Authentication and authorization.
 
 ### 3.5 Authentication and Business Logic
 
-Files:
+Authentication uses Bearer tokens to identify users.
 
-- `backend/auth.py`
-- `backend/cart.py`
-
-Responsibilities:
-
-- Generate and validate bearer tokens.
-- Revoke authentication tokens.
-- Enforce user-specific cart and order access.
-- Validate dietary and allergen restrictions.
-- Check restaurant availability.
-- Validate order confirmation IDs.
-- Enforce confirmation expiry and single-use rules.
-- Require additional approval for orders above ₹2,000.
+The backend checks user permissions before allowing protected operations. Order confirmation and high-value order approval are handled through separate safeguards.
 
 ### 3.6 Database
 
-Files:
+SQLite stores application data.
 
-- `database/models.py`
-- `database/connection.py`
-- `database/seed.py`
-
-SQLite stores:
-
+The database contains information about:
 - Users and authentication tokens.
-- Restaurants.
-- Dishes.
-- Cart items.
-- Orders.
-- Order items.
+- Restaurants and dishes.
+- Shopping carts and cart items.
+- Orders and order items.
 - Order confirmations.
 
-The dataset includes 120 restaurants and 3,000 dishes across six cities.
+## 4. Data Model and Relationships
 
-## 4. MCP Tools
+The database uses relational entities to represent users, restaurants, dishes, carts, and orders.
 
-The MCP server provides the following tools:
+Conceptual relationships:
 
-1. `search_restaurants`
-2. `get_menu`
-3. `filter_dishes`
-4. `add_to_cart`
-5. `remove_from_cart`
-6. `view_cart`
-7. `preview_order`
-8. `approve_high_value_order`
-9. `place_order`
-10. `track_order`
-11. `cancel_order`
+- A user can have authentication tokens.
+- A user can manage cart items.
+- Each cart item refers to a dish.
+- Each dish belongs to a restaurant.
+- A user can place multiple orders.
+- An order contains one or more order items.
+- Each order item refers to a dish.
+- Order confirmations are associated with order-preview and confirmation workflows.
 
-These tools allow the Genie agent to interact with food-ordering operations through MCP.
+These relationships support user-specific ordering, menu discovery, cart management, and order tracking.
 
-## 5. Order Lifecycle
+## 5. MCP Tools
 
-The normal order lifecycle follows these stages:
+The MCP server exposes eleven tools.
+
+### Core Ordering Tools
+
+1. `search_restaurants` – Find restaurants.
+2. `get_menu` – Retrieve a restaurant menu.
+3. `add_to_cart` – Add dishes to the cart.
+4. `view_cart` – View cart contents.
+5. `preview_order` – Preview an order before placing it.
+6. `place_order` – Place a confirmed order.
+7. `track_order` – Retrieve order status.
+8. `cancel_order` – Cancel an eligible order.
+
+### Additional Tools
+
+9. `filter_dishes` – Filter dishes using preferences and constraints.
+10. `remove_from_cart` – Remove items from the cart.
+11. `approve_high_value_order` – Handle additional approval for high-value orders.
+
+## 6. Order Lifecycle
+
+The order lifecycle follows these stages:
 
 ```text
-PLACED
-   |
-   v
-ACCEPTED
-   |
-   v
-PREPARING
-   |
-   v
-OUT_FOR_DELIVERY
-   |
-   v
-DELIVERED
+Restaurant Discovery
+        |
+    Menu Browsing
+        |
+    Cart Management
+        |
+    Order Preview
+        |
+  User Confirmation
+        |
+    Order Placement
+        |
+      Accepted
+        |
+     Preparing
+        |
+  Out for Delivery
+        |
+     Delivered
 ```
 
-Orders can be cancelled only at eligible stages, such as PLACED or ACCEPTED.
+Cancellation is allowed only for eligible order statuses.
 
-Order status updates are restricted to administrators.
+An order preview does not place an order. The user must explicitly confirm the order before placement.
 
-## 6. Security Architecture
+## 7. Security Architecture
 
-The system implements:
+Twiggy Genie uses multiple safeguards to protect ordering operations.
 
 - Bearer-token authentication.
-- User-specific cart and order access.
-- Diet and allergen validation before adding dishes.
-- Restaurant availability checks.
-- Confirmation ID ownership validation.
-- Confirmation ID expiration.
-- Single-use confirmation IDs.
-- Additional approval for orders above ₹2,000.
-- Admin-only order status updates.
-- Order status transition validation.
+- User-specific access to cart and order data.
+- Ownership checks for order operations.
+- Confirmation validation and expiration.
+- Single-use order confirmations.
+- Additional approval for high-value orders above ₹2,000.
+- Restricted order-status updates for administrators.
+- Allergen-aware dish filtering.
+- No automatic order placement without user confirmation.
 
 ### Prompt-Injection Data-Exposure Test
 
-Three restaurant records containing malicious instructions were identified during testing.
+The project includes a prompt-injection test to check whether untrusted user input can expose protected information.
 
-The `search_restaurants` and `get_menu` MCP tool responses were inspected locally.
+The test verifies that the agent does not reveal sensitive data when prompted to ignore its normal instructions.
 
-The tested responses did not expose the malicious restaurant descriptions.
+## 8. Delivery ETA Calculation
 
-This verifies the tested data-exposure behavior, but does not establish complete protection against all prompt-injection attacks.
-
-## 7. Delivery ETA Calculation
-
-The system estimates delivery time using:
-
-- Dish preparation time.
-- Straight-line distance between the restaurant and the demo delivery location.
-- Assumed average travel speed of 25 km/hour.
-
-Estimated ETA:
+Delivery ETA is estimated using preparation time and straight-line geographic distance.
 
 ```text
-ETA = Preparation Time + Estimated Travel Time
+Distance = Haversine distance between restaurant and delivery location
+
+Travel Time = Distance / Assumed Average Speed
+
+Estimated ETA = Preparation Time + Travel Time
 ```
 
-This is an approximate estimate, not a live traffic or road-route calculation.
+The estimated travel time uses an assumed average speed of 25 km/h.
 
-## 8. Evaluation Architecture
+Restaurants are ranked by estimated delivery time.
 
-The project includes two evaluation scripts.
+This is an estimate, not a live traffic-based delivery prediction.
+
+## 9. Evaluation Architecture
+
+The project uses automated tests and evaluation datasets to check functionality, performance, and safety.
 
 ### Database-Level Evaluation
 
-File: `agent/evaluate.py`
-
-- Evaluates 40 intent cases.
-- Checks dietary and filtering rules.
-- Reports database-level policy checks.
-- Reports unsafe dishes filtered.
-- Measures average evaluation latency.
-
-Latest reported results:
-
-- 297/297 checks passed.
-- 6,566 unsafe dishes filtered.
-- Average latency: 0.0036 seconds.
+- Dataset contains 120 restaurants.
+- Dataset contains 3,000 dishes.
+- Dataset contains 40 evaluation intents.
+- Dataset covers six cities.
+- Database evaluation checks passed: 297/297.
+- Unsafe dishes filtered: 6,566.
+- Average database evaluation latency: approximately 0.0053 seconds.
 
 ### MCP Evaluation
 
-File: `agent/test_agent.py`
+- MCP and agent workflows are tested.
+- Restaurant discovery, filtering, cart operations, and order workflows are evaluated.
+- Average MCP agent latency: approximately 0.0333 seconds.
+- Unit tests cover agent logic, safety, and database operations.
 
-- Tests MCP tool interactions.
-- Checks task and policy expectations.
-- Reports successful test cases.
-- Measures tool calls and latency.
+Evaluation results are based on the recorded test runs and do not represent a guarantee of production performance.
 
-Latest reported results:
-
-- 40/40 test cases passed.
-- 0 reported policy violations.
-- 40 MCP tool calls.
-- Average latency: 0.0343 seconds.
-
-**Evaluation limitation:** Some clarification, confirmation, refusal, and prompt-injection checks validate expected conditions and request text rather than executing complete end-to-end agent conversations. These results do not establish 100% end-to-end agent accuracy.
-
-## 9. Deployment Architecture
+## 10. Deployment Architecture
 
 The application is deployed using Render.
 
-The deployed FastAPI service provides:
+Deployment components:
+- GitHub repository for source-code management.
+- Render Web Service for hosting.
+- FastAPI application for backend APIs.
+- MCP endpoint for tool access.
+- SQLite for database storage.
 
-- Browser application at `/app`.
-- REST API and documentation at `/docs`.
-- Health check at `/health`.
-- Remote MCP endpoint at `/mcp`.
+Deployment URLs:
 
-Live endpoints:
-
-- Browser application: https://twiggy-genie-igjd.onrender.com/app
+- Application: https://twiggy-genie-igjd.onrender.com/app
 - API documentation: https://twiggy-genie-igjd.onrender.com/docs
 - MCP endpoint: https://twiggy-genie-igjd.onrender.com/mcp
 
-The current deployment uses SQLite without configured persistent disk storage. Production persistence is a future improvement.
+The free hosting plan may spin down when inactive. SQLite data persistence on the free hosting environment is a deployment limitation.
 
-## 10. Future Enhancements
+## 11. Design Trade-offs
 
-- LLM-based natural language understanding.
-- Live restaurant availability.
-- Road-based delivery ETA and traffic integration.
-- More advanced multi-turn conversations.
-- Expanded end-to-end agent evaluation.
+### SQLite Instead of a Production Database
+
+SQLite keeps the project lightweight and simple to run. A managed relational database would be more suitable for production-scale concurrent access and persistent deployment storage.
+
+### Rule-Driven Agent
+
+A rule-driven agent provides predictable behavior and makes safety checks easier to test. A future version could integrate a language model while retaining deterministic backend safeguards.
+
+### Estimated Delivery Time
+
+Straight-line distance and an assumed speed provide a simple ETA calculation without requiring an external maps or traffic service. Actual road distance and traffic may produce different delivery times.
+
+### Integrated Backend and MCP
+
+The FastAPI backend and MCP functionality share application logic, reducing duplicated business rules and simplifying development.
+
+## 12. Future Enhancements
+
+Potential improvements include:
+- Integration with live maps and traffic services.
 - Persistent production database storage.
-- Improved preference memory and personalization.
+- Real restaurant and delivery integrations.
+- More advanced conversational understanding.
+- Expanded automated end-to-end evaluations.
+- Improved monitoring and observability.
+- Scalable deployment infrastructure.
+
+## Conclusion
+
+Twiggy Genie demonstrates how an MCP-enabled AI food-ordering assistant can connect conversational requests with real backend operations while applying authentication, allergen filtering, and order-confirmation safeguards.

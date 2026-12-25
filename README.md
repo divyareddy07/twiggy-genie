@@ -119,6 +119,18 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
+### Environment Configuration
+
+The repository includes `.env.example` as a template.
+
+It contains a placeholder for the agent authentication token:
+
+```text
+TWIGGY_TOKEN=your_token_here
+```
+
+Do not commit real authentication tokens or API credentials to GitHub.
+
 ## 6. Database Setup
 
 Create and seed the database:
@@ -180,6 +192,8 @@ Set the token in PowerShell:
 $env:TWIGGY_TOKEN = "YOUR_TOKEN"
 ```
 
+Replace `YOUR_TOKEN` with the token returned by the API.
+
 Start the agent:
 
 ```powershell
@@ -188,19 +202,24 @@ python -m agent.agent
 
 ## 8. MCP Tools
 
-The MCP server provides 11 tools:
+The MCP server provides 11 tools.
+
+### Core tools required by the challenge
 
 1. `search_restaurants`
 2. `get_menu`
-3. `filter_dishes`
-4. `add_to_cart`
-5. `remove_from_cart`
-6. `view_cart`
-7. `preview_order`
-8. `approve_high_value_order`
-9. `place_order`
-10. `track_order`
-11. `cancel_order`
+3. `add_to_cart`
+4. `view_cart`
+5. `preview_order`
+6. `place_order`
+7. `track_order`
+8. `cancel_order`
+
+### Additional tools
+
+9. `filter_dishes`
+10. `remove_from_cart`
+11. `approve_high_value_order`
 
 The tools support restaurant discovery, menu filtering, cart management, order confirmation, tracking, and cancellation.
 
